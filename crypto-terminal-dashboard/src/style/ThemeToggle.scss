@@ -1,0 +1,58 @@
+.theme-toggle {
+    appearance: none;
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    line-height: 0;
+    border-radius: 999px;
+
+    &:focus-visible {
+        outline: none;
+        box-shadow: var(--ring);
+    }
+
+    .theme-toggle-track {
+        display: flex;
+        align-items: center;
+        width: 40px;
+        height: 22px;
+        padding: 2px;
+        border-radius: 999px;
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        transition: background-color var(--transition), border-color var(--transition);
+    }
+
+    .theme-toggle-thumb {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--bg4);
+        color: var(--text2);
+        transform: translateX(0);
+        transition: transform var(--transition), background-color var(--transition), color var(--transition);
+    }
+
+    &.is-light .theme-toggle-thumb {
+        transform: translateX(18px);
+        background: linear-gradient(135deg, var(--gold), #ffd479);
+        color: #3a2a00;
+    }
+
+    &.is-dark .theme-toggle-track {
+        background: var(--bg2);
+    }
+
+    &.is-light .theme-toggle-track {
+        background: var(--purple-dim);
+        border-color: var(--border2);
+    }
+
+    &:hover .theme-toggle-track {
+        border-color: var(--border2);
+    }
+}

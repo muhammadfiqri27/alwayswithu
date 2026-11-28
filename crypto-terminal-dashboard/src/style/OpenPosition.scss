@@ -1,0 +1,419 @@
+@use './TradingCard.scss';
+
+.card-viewport {
+    display: flex;
+    overflow-x: auto; // Memungkinkan scroll manual
+    scroll-snap-type: x mandatory; // Membuat scroll "lengket" di tiap card
+    scrollbar-width: none; // Hapus scrollbar di Firefox
+    &::-webkit-scrollbar {
+        display: none;
+    }
+    // Hapus scrollbar di Chrome/Safari
+}
+
+.card-track {
+    display: flex;
+    width:100%;
+    // Hapus width: 100% di sini, biarkan dia melar sesuai jumlah card
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+
+.dots {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--bg4);
+
+    &.active {
+        background: var(--green);
+    }
+    // Warna saat aktif
+}
+
+.card-header {
+    display: flex;
+    align-items: flex-start; // Ubah ke flex-start agar tidak stretch
+    justify-content: space-between;
+    gap: 8px; // Beri ruang antar kiri dan kanan
+    margin-bottom: 12px;
+}
+.coin-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0; // WAJIB: agar teks panjang tidak merusak flexbox
+    flex: 1; // Biarkan sisi kiri mengambil sisa ruang yang tersedia
+}
+
+.coin-icon {
+    width: 32px; // Sesuaikan ukuran lingkaran
+    height: 32px;
+    border-radius: 50%; // Membuatnya bulat sempurna
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px; // Pastikan font cukup kecil agar muat
+    font-weight: bold;
+    color: white; // Warna teks
+    margin-right: 8px;
+    flex-shrink: 0; // Mencegah ikon penyok jika teks panjang
+}
+
+.dir-badge {
+    position: absolute;
+    bottom: -2px;
+    right: -2px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1.5px solid var(--bg2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+}
+.pair-name {
+    font-size: 12px; // Dikecilkan dari 13px
+}
+
+.pair-sub {
+    display: flex;
+    gap: 5px;
+    margin-top: 4px;
+}
+
+.pill-group {
+    display: flex;
+    flex-wrap: wrap; // Membungkus ke bawah jika ruang tidak cukup
+    gap: 6px;
+    margin-top: 4px;
+}
+
+
+.pair-details {
+    width: 100%;
+    margin-top: 8px; // Beri jarak antara ikon dan tulisan
+}
+
+
+.pnl-display {
+    text-align: right;
+    flex-shrink: 0; // Pastikan PnL tidak mengecil atau tertekan
+    margin-top: 2px;
+}
+
+.pnl-val {
+    font-size: 13px; // Dikecilkan dari 15px
+    font-weight: 700;
+}
+
+.pnl-pct {
+    font-size: 10px; // Dikecilkan dari 11px
+    margin-top: 2px;
+    opacity: 0.8;
+}
+
+.green {
+    color: var(--green);
+}
+
+.red {
+    color: var(--red);
+}
+
+.divider {
+    height: 1px;
+    background: var(--border);
+    margin: 12px 0;
+}
+
+.price-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%; // Pastikan tidak melebihi lebar kartu
+}
+
+/* Perkecil container harga */
+.price-box {
+    background: var(--bg3);
+    border-radius: 8px;
+    padding: 8px; // Dikecilkan
+}
+.price-lbl {
+    font-size: 10px;
+    color: var(--text3);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.price-val {
+    font-size: 10px; // Dikecilkan dari 11px agar benar-benar muat
+    font-weight: 600;
+}
+
+
+.liq-warn {
+    color: var(--gold);
+}
+
+.liq-container {
+    margin-top: 12px;
+}
+
+.liq-range-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 9px;
+    color: var(--text2);
+    font-family: var(--font-mono);
+    margin-bottom: 4px;
+}
+
+.tier-safe {
+    &.bar-fill { background: var(--green); }
+    &.bar-val { color: var(--green); }
+}
+
+.tier-warn {
+    &.bar-fill { background: var(--gold); }
+    &.bar-val { color: var(--gold); }
+}
+
+.tier-danger {
+    &.bar-fill { background: var(--red); }
+    &.bar-val { color: var(--red); }
+}
+
+.blue {
+    color: var(--blue);
+}
+
+.gold {
+    color: var(--gold);
+}
+
+.bar-track {
+    height: 4px;
+    background: var(--border2);
+    border-radius: 2px;
+    width: 100%;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    transition: width 0.3s ease;
+}
+
+.green-bg {
+    background: var(--green);
+}
+
+.red-bg {
+    background: var(--red);
+}
+
+.card-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+}
+
+.live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    display: inline-block;
+    margin-right: 5px;
+}
+
+.dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    padding-top: 14px;
+}
+
+.dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--bg4);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+    .dot.active {
+        background: var(--green);
+        width: 18px;
+        border-radius: 3px;
+    }
+
+.nav-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 6px 14px;
+    color: var(--text2);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+
+    .nav-btn:hover {
+        background: var(--bg4);
+        color: var(--text1);
+    }
+
+.nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+}
+
+.counter {
+    font-size: 11px;
+    color: var(--text3);
+}
+
+.badge-row {
+    display: flex;
+    gap: 5px;
+    align-items: center;
+}
+
+.roe-badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+}
+
+.roe-pos {
+    background: var(--green-dim);
+    color: var(--green);
+}
+
+.roe-neg {
+    background: var(--red-dim);
+    color: var(--red);
+}
+
+.wrapper {
+    width: 100%; // Ubah dari max-width menjadi width 100%
+    margin: 0; // Hilangkan margin auto agar pas di kolom
+    flex-shrink: 0;
+}
+
+.card-outer {
+    background: var(--bg1);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px; // Kurangi sedikit padding agar lebih pas di 260px
+    box-sizing: border-box; // Wajib: agar padding tidak menambah lebar elemen
+    flex-shrink: 0;
+}
+
+.top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.top-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    letter-spacing: 0.6px;
+}
+
+.count-badge {
+    font-size: 11px;
+    background: var(--bg3);
+    color: var(--text2);
+    padding: 3px 9px;
+    border-radius: 10px;
+}
+
+.bar-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 6px;
+}
+
+.bar-lbl {
+    font-size: 8px;
+    color: var(--text2);
+    text-transform: uppercase;
+}
+
+.bar-val {
+    font-size: 10px;
+    font-weight: 600;
+}
+
+// ---- close position controls (PositionCloseControls) ----
+.pos-close {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+    font-size: 10px;
+}
+
+.pos-close-row,
+.pos-close-confirm {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.pos-close-label { color: var(--text3); margin-right: auto; text-transform: uppercase; letter-spacing: 0.4px; }
+.pos-close-confirm span { color: var(--text1); margin-right: auto; }
+
+.pc-btn {
+    background: var(--bg2);
+    border: 1px solid var(--border2);
+    color: var(--text1);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 4px;
+    cursor: pointer;
+
+    &:hover:not(:disabled) { border-color: var(--text3); }
+    &:disabled { opacity: 0.5; cursor: not-allowed; }
+    &:focus-visible { outline: none; box-shadow: var(--ring); }
+
+    &.danger { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+}
+
+.pos-close-msg {
+    margin-top: 6px;
+    &.ok { color: var(--green); }
+    &.err { color: var(--red); }
+    &.warn { color: var(--gold); }
+}

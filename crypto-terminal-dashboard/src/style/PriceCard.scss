@@ -1,0 +1,123 @@
+.price-card-container {
+    --theme-color: #94a3b8; // Default
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    min-width: 180px;
+    padding: 20px;
+    background: #ffffff;
+    border: 1.5px solid #f0f0f0;
+    border-radius: 16px; // Lebih rounded agar modern
+    transition: all 0.3s ease;
+    position: relative; // WAJIB ADA agar ::before muncul di atas kartu
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    // Efek pendaran halus di bawah kartu sesuai warna profit/loss
+    border-color: var(--theme-color);
+
+    &:hover {
+        transform: translateY(-12px) scale(1.02);
+        border-color: var(--theme-color);
+        box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.1);
+
+        .exchange {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+    }
+    // Aksen garis kecil di atas untuk estetika
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: var(--theme-color);
+        transition: background 0.4s ease;
+        border-color: var(--theme-color);
+    }
+
+
+    .pair {
+        font-size: 0.75rem;
+        color: #888;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        margin-top: 10px;
+    }
+
+    .status-indicator {
+        position: absolute; // Ubah menjadi absolute
+        top: 20px; // Sesuaikan dengan padding container
+        right: 20px; // Sesuaikan dengan padding container
+        font-size: 0.55rem; // Sedikit diperbesar agar terbaca
+        font-weight: 700;
+        color: #4CAF50;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        z-index: 20; // Pastikan di atas ::before
+
+        .dot {
+            width: 4px;
+            height: 4px;
+            background-color: #4CAF50;
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+    }
+
+
+
+
+
+    .style-exchange {
+        display: flex;
+        align-items: center;
+        width: fit-content;
+        height: fit-content;
+        gap: 4px;
+        border-radius: 8px;
+        padding-top: 5px;
+        padding-bottom: 5px;
+        padding-left: 10px;
+        padding-right: 10px;
+        transition: all 0.3s ease;
+
+        img {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+            flex-shrink: 0;
+            border-radius: 10px;
+            display: block;
+        }
+
+        .exchange {
+            font-size: 0.6rem;
+            font-weight: 900;
+            margin: 0;
+            line-height: 1;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+    }
+
+
+
+
+
+    .price {
+        font-size: 0.9rem;
+        color: var(--theme-color);
+        margin-top: 10px;
+        font-weight: 800;
+        font-family:  sans-serif;
+        transition: color 0.4s ease;
+        // Efek glow tipis pada teks harga
+        filter: drop-shadow(0 0 8px rgba(var(--theme-color), 0.2));
+    }
+}

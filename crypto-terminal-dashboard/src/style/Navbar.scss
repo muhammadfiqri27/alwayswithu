@@ -1,0 +1,239 @@
+/* NAVBAR SCSS STRUCTURE */
+.navbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 16px;
+    height: 46px;
+    background: var(--bg1);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-sizing: border-box;
+    transition: background-color var(--transition), border-color var(--transition);
+
+    .logo {
+        font-family: var(--font-display);
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--text1);
+        letter-spacing: -0.5px;
+        white-space: nowrap;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+
+        &::before {
+            content: "";
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            border-radius: 2px;
+            background: linear-gradient(135deg, var(--purple), var(--blue));
+        }
+
+        span {
+            color: var(--green);
+        }
+    }
+
+    .nav-tabs {
+        display: flex;
+        gap: 2px;
+        padding: 2px;
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+    }
+
+    .nav-tab {
+        padding: 3px 10px;
+        border-radius: 4px;
+        font-family: var(--font-display);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        color: var(--text2);
+        text-decoration: none;
+        transition: background-color var(--transition-fast), color var(--transition-fast);
+
+        &:hover {
+            color: var(--text1);
+        }
+
+        &.active {
+            background: var(--purple-dim);
+            color: var(--purple);
+        }
+
+        &:focus-visible {
+            outline: none;
+            box-shadow: var(--ring);
+        }
+    }
+
+    .nav-search {
+        flex: 1;
+        max-width: 180px;
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 4px 8px;
+        color: var(--text1);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        outline: none;
+        transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition);
+
+        &::placeholder {
+            color: var(--text3);
+        }
+
+        &:focus {
+            border-color: var(--purple);
+            box-shadow: var(--ring);
+        }
+    }
+
+    .nav-btc {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 10px;
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        height: 28px;
+        transition: background-color var(--transition), border-color var(--transition);
+
+        .price {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text1);
+        }
+
+        .change {
+            font-size: 10px;
+            color: var(--green);
+        }
+    }
+
+    .nav-bal {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 10px;
+        background: var(--green-dim);
+        border: 1px solid color-mix(in srgb, var(--green) 25%, transparent);
+        border-radius: var(--radius-sm);
+        height: 28px;
+        transition: background-color var(--transition), border-color var(--transition);
+
+        .label {
+            font-size: 10px;
+            color: var(--text2);
+        }
+
+        .val {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--green);
+        }
+    }
+
+    .nav-logout {
+        padding: 0;
+        font: inherit;
+
+        &:hover { color: var(--red); }
+        &:focus-visible { outline: none; box-shadow: var(--ring); }
+    }
+
+    .nav-icons {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: auto; // Membantu mendorong sisa menu ke kanan ekstrim
+    }
+
+    .nav-icon {
+        width: 28px;
+        height: 28px;
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        color: var(--text2);
+        font-size: 14px;
+        position: relative;
+        transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+
+        &:hover {
+            border-color: var(--border2);
+            color: var(--text1);
+            transform: translateY(-1px);
+        }
+
+        .badge {
+            position: absolute;
+            top: -3px;
+            right: -3px;
+            width: 12px;
+            height: 12px;
+            background: var(--red);
+            border-radius: 50%;
+            font-size: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--bg1);
+        }
+    }
+
+    .avatar {
+        width: 28px;
+        height: 28px;
+        background: linear-gradient(135deg, var(--blue), var(--purple)); // Menggunakan variabel global lu
+        border-radius: var(--radius-sm);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        font-weight: 700;
+        color: #fff;
+        cursor: pointer;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .conn-dot {
+        width: 6px;
+        height: 6px;
+        background: var(--green);
+        border-radius: 50%;
+        animation: pulse 2s infinite;
+    }
+
+    .utc-clock {
+        font-size: 10px;
+        color: var(--text2);
+        white-space: nowrap;
+    }
+}
+// ANIMATION LIFECYCLE (Berdiri sendiri di root SCSS aman)
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.4;
+    }
+}
+
+

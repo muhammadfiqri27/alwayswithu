@@ -1,0 +1,249 @@
+.risk-summary-wrapper {
+    width: 100%;
+    background: var(--bg1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: var(--shadow-sm);
+    transition: background-color var(--transition), border-color var(--transition);
+
+    .rs-top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        .section-title {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text2);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .rs-overall-badge {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+
+            &.safe {
+                background: var(--green-dim);
+                color: var(--green);
+            }
+            &.warn {
+                background: var(--gold-dim);
+                color: var(--gold);
+            }
+            &.danger {
+                background: var(--red-dim);
+                color: var(--red);
+            }
+        }
+    }
+
+    // Small pill next to a metric's label, spelling out whether the number
+    // is account-wide or specific to one position — this is what resolves
+    // the "margin says safe but badge says WATCH" confusion: they're
+    // deliberately different scopes.
+    .rs-scope-tag {
+        font-family: var(--font-mono);
+        font-size: 8px;
+        font-weight: 700;
+        padding: 1px 6px;
+        border-radius: 4px;
+        margin-left: 6px;
+        letter-spacing: 0.3px;
+
+        &.account {
+            background: var(--blue-dim);
+            color: var(--blue);
+        }
+        &.position {
+            background: var(--purple-dim);
+            color: var(--purple);
+        }
+    }
+
+    .rs-margin-block {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+
+        .rs-margin-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            .rs-lbl {
+                font-family: var(--font-mono);
+                font-size: 10px;
+                color: var(--text2);
+                text-transform: uppercase;
+                letter-spacing: 0.4px;
+                display: flex;
+                align-items: center;
+            }
+
+            .rs-val {
+                font-family: var(--font-mono);
+                font-size: 13px;
+                font-weight: 700;
+
+                &.safe { color: var(--green); }
+                &.warn { color: var(--gold); }
+                &.danger { color: var(--red); }
+            }
+        }
+
+        .rs-bar-track {
+            height: 6px;
+            border-radius: 3px;
+            background: var(--bg3);
+            overflow: hidden;
+
+            .rs-bar-fill {
+                height: 100%;
+                border-radius: 3px;
+                transition: width 0.3s ease;
+
+                &.safe { background: var(--green); }
+                &.warn { background: var(--gold); }
+                &.danger { background: var(--red); }
+            }
+        }
+
+        .rs-margin-sub {
+            font-family: var(--font-mono);
+            font-size: 9px;
+            color: var(--text3);
+        }
+    }
+
+    .rs-liq-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        max-height: 200px;
+        overflow-y: auto;
+        padding-top: 6px;
+        padding-right: 2px;
+
+        &::-webkit-scrollbar {
+            width: 3px;
+        }
+        &::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        &::-webkit-scrollbar-thumb {
+            background: var(--border2);
+            border-radius: 2px;
+        }
+
+        .rs-empty {
+            font-family: var(--font-mono);
+            text-align: center;
+            padding: 20px 0;
+            color: var(--text3);
+            font-size: 11px;
+        }
+
+        .rs-liq-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            background: var(--bg2);
+            transition: background-color var(--transition), border-color var(--transition);
+
+            &.danger {
+                border-color: color-mix(in srgb, var(--red) 35%, transparent);
+            }
+            &.warn {
+                border-color: color-mix(in srgb, var(--gold) 30%, transparent);
+            }
+            &.safe {
+                border-color: color-mix(in srgb, var(--green) 30%, transparent);
+            }
+
+            .rs-liq-coin {
+                flex-shrink: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .rs-liq-body {
+                flex: 1;
+                min-width: 0;
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+
+                .rs-liq-row1 {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    gap: 6px;
+
+                    .rs-liq-pair {
+                        font-family: var(--font-mono);
+                        font-size: 12px;
+                        font-weight: 600;
+                        color: var(--text1);
+                    }
+
+                    .rs-liq-pill {
+                        font-family: var(--font-mono);
+                        font-size: 8px;
+                        font-weight: 700;
+                        padding: 2px 7px;
+                        border-radius: 4px;
+                        text-transform: uppercase;
+
+                        &.long {
+                            background: var(--green-dim);
+                            color: var(--green);
+                        }
+                        &.short {
+                            background: var(--red-dim);
+                            color: var(--red);
+                        }
+                    }
+                }
+
+                .rs-liq-row2 {
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+
+                    .rs-liq-sub {
+                        font-family: var(--font-mono);
+                        font-size: 9px;
+                        color: var(--text2);
+                    }
+
+                    .rs-liq-dist {
+                        font-family: var(--font-mono);
+                        font-size: 10px;
+                        font-weight: 700;
+
+                        &.safe { color: var(--green); }
+                        &.warn { color: var(--gold); }
+                        &.danger { color: var(--red); }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,373 @@
+@use './TradingCard.scss';
+
+.active-orders-wrapper {
+    width: 100%;
+    background: var(--bg1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-sm);
+    transition: background-color var(--transition), border-color var(--transition);
+
+    .orders-top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+
+        .title-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+
+            .live-dot {
+                width: 7px;
+                height: 7px;
+                border-radius: 50%;
+                background: var(--green);
+                display: inline-block;
+            }
+
+            .section-title {
+                font-family: var(--font-mono); // Warisan dari OpenPositions top-title
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--text2);
+                text-transform: uppercase;
+                letter-spacing: 0.6px;
+            }
+
+            .count-badge {
+                font-family: var(--font-mono);
+                font-size: 11px;
+                background: var(--bg3);
+                color: var(--text2);
+                padding: 3px 9px;
+                border-radius: 10px;
+            }
+        }
+
+        .btn-cancel-all {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text3);
+            background: none;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 4px 10px;
+            cursor: pointer;
+            transition: all 0.15s;
+
+            &:hover {
+                background: color-mix(in srgb, var(--red) 10%, transparent);
+                color: var(--red);
+                border-color: color-mix(in srgb, var(--red) 30%, transparent);
+            }
+        }
+    }
+
+    .orders-scroll-viewport {
+        max-height: 290px; // Membatasi tinggi agar memicu scroll internal di dalam box kontainer
+        overflow-y: auto;
+        padding-right: 2px;
+
+        &::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        &::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background: var(--border2);
+            border-radius: 2px;
+        }
+
+        .no-orders {
+            font-family: var(--font-mono);
+            text-align: center;
+            padding: 32px 0;
+            color: var(--text3);
+            font-size: 11px;
+        }
+    }
+}
+
+// styling isi card order
+.order-item-card {
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-bottom: 8px;
+    background: var(--bg2); // Menyamakan background dengan pos-card milik OpenPositions
+
+    .accent-bar {
+        height: 2px;
+        width: 100%;
+    }
+
+    .card-body-content {
+        padding: 10px 12px;
+
+        .card-body-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+
+            .pair-title {
+                font-family: var(--font-mono);
+                font-size: 12px;
+                font-weight: 600;
+                color: var(--text1);
+            }
+            .meta-badges-container {
+                display: flex;
+                align-items: center;
+                gap: 6px; // Ngasih jarak horizontal antar badge
+
+                .type-badge {
+                    font-family: var(--font-mono);
+                    font-size: 8px;
+                    font-weight: 600;
+                    padding: 2px 7px;
+                    border-radius: 4px;
+                    text-transform: uppercase;
+                }
+
+                span {
+                    font-family: var(--font-mono);
+                    font-size: 8px;
+                    font-weight: 700;
+                    padding: 2px 6px;
+                    border-radius: 4px;
+                    text-transform: uppercase;
+                }
+
+                .badge-direction.dir-long {
+                    background: var(--green-dim);
+                    color: var(--green);
+                    border: 1px solid color-mix(in srgb, var(--green) 20%, transparent);
+                }
+
+                .badge-direction.dir-short {
+                    background: var(--red-dim);
+                    color: var(--red);
+                    border: 1px solid color-mix(in srgb, var(--red) 20%, transparent);
+                }
+            }
+        }
+
+        .stats-grid-mini {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px 10px;
+            margin-bottom: 10px;
+
+            .info-row-item {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+
+                .info-lbl {
+                    font-family: var(--font-mono);
+                    font-size: 8px;
+                    color: var(--text3);
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                }
+
+                .info-val {
+                    font-family: var(--font-mono);
+                    font-size: 10px;
+                    font-weight: 600;
+                }
+            }
+        }
+
+        .action-button-row {
+            display: flex;
+            gap: 6px;
+
+            button {
+                flex: 1;
+                padding: 5px 0;
+                font-family: var(--font-mono);
+                font-size: 10px;
+                font-weight: 500;
+                border-radius: 5px;
+                border: 1px solid var(--border);
+                cursor: pointer;
+                transition: all 0.15s;
+            }
+
+            .btn-edit {
+                background: var(--bg3);
+                color: var(--blue);
+
+                &:hover {
+                    background: var(--bg4);
+                    color: var(--blue);
+                }
+            }
+
+            .btn-cancel {
+                background: var(--bg3);
+                color: var(--text2);
+
+                &:hover {
+                    background: var(--red-dim);
+                    color: var(--red);
+                    border-color: color-mix(in srgb, var(--red) 20%, transparent);
+                }
+            }
+        }
+    }
+}
+// Layout Utama
+.card-outer {
+    background: var(--bg1);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+.top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+}
+
+.top-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
+
+.count-badge {
+    font-size: 11px;
+    background: var(--bg3);
+    color: var(--text2);
+    padding: 3px 9px;
+    border-radius: 10px;
+}
+
+
+
+.card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.coin-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+}
+
+.coin-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+    color: white;
+    flex-shrink: 0;
+}
+
+.pair-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text1);
+}
+
+.pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+
+
+// Navigasi
+.nav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+}
+
+.nav-btn {
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 6px 14px;
+    color: var(--text2);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+
+    &:hover {
+        background: var(--bg4);
+        color: var(--text1);
+    }
+
+    &:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+    }
+}
+
+.counter {
+    font-size: 11px;
+    color: var(--text3);
+}
+.orders-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0 0 8px;
+    padding: 6px 8px;
+    font-size: 10px;
+    line-height: 1.5;
+    color: var(--text1);
+    background: var(--red-dim);
+    border: 1px solid var(--red);
+    border-radius: 6px;
+
+    span { flex: 1; word-break: break-word; white-space: pre-line; }
+
+    button {
+        background: none;
+        border: none;
+        color: var(--text2);
+        font-size: 13px;
+        line-height: 1;
+        cursor: pointer;
+    }
+}
+
+.cancel-all-confirm {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}

@@ -1,0 +1,177 @@
+@import "../index.css";
+// Fonts are loaded once via <link> tags in index.html now — no need to
+// double-fetch them here too.
+
+// GLOBAL LAYOUT
+
+.card {
+    background: var(--bg1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px;
+    box-shadow: var(--shadow-sm);
+    transition: background-color var(--transition), border-color var(--transition), box-shadow var(--transition);
+    // Utility Colors (Scoped inside card values)
+    .green {
+        color: var(--green);
+    }
+
+    .red {
+        color: var(--red);
+    }
+
+    .gold {
+        color: var(--gold);
+    }
+
+    .blue {
+        color: var(--blue);
+    }
+
+    .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+
+    .card-title {
+        font-family: var(--font-display);
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--text2);
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+    }
+}
+
+    body {
+        background: var(--bg0);
+        color: var(--text1);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        overflow-x: hidden;
+        min-height: 600px;
+    }
+
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0,0,0,0);
+        border: 0;
+    }
+
+    // DASHBOARD CONTAINER
+    // Full-bleed selalu — isi 100% lebar layar di monitor manapun, nggak ada
+    // gutter kosong. Biar nggak keliatan "renggang/kosong" pas monitor gede,
+    // sidebar kiri-kanan ikut melebar bertahap (bukan cuma kolom tengah yang
+    // nge-stretch sendirian) dan base font-size ikut naik dikit biar konten
+    // keliatan lebih "jelas/gede", bukan cuma spasi kosong yang nambah.
+.dashboard {
+    display: grid;
+    grid-template-columns: 300px 1fr minmax(300px, 340px);
+    gap: 0;
+    height: calc(100vh - 44px);
+    overflow: hidden;
+}
+
+// Monitor kecil / laptop — sidebar diperkecil biar kolom tengah (trading
+// history) tetep dapet ruang cukup.
+@media (max-width: 1366px) {
+    .dashboard {
+        grid-template-columns: 260px 1fr minmax(260px, 300px);
+    }
+
+    .col-left,
+    .col-right {
+        padding: 8px;
+    }
+}
+
+@media (max-width: 1180px) {
+    .dashboard {
+        grid-template-columns: 230px 1fr minmax(230px, 270px);
+    }
+
+    body {
+        font-size: 11.5px;
+    }
+}
+
+// Monitor besar (2K/4K/ultrawide) — sidebar & font ikut membesar biar full
+// lebar layar tetep keliatan padet/jelas, bukan cuma kolom tengah yang kosong.
+@media (min-width: 1921px) {
+    .dashboard {
+        grid-template-columns: 360px 1fr minmax(360px, 400px);
+    }
+
+    body {
+        font-size: 13px;
+    }
+}
+
+@media (min-width: 2560px) {
+    .dashboard {
+        grid-template-columns: 420px 1fr minmax(420px, 460px);
+    }
+
+    body {
+        font-size: 14px;
+    }
+}
+// COLUMNS MANAGEMENT
+.col {
+    overflow-y: auto;
+    overflow-x: hidden;
+    height: 100%;
+    min-height: 0;
+
+    &::-webkit-scrollbar {
+        width: 3px;
+    }
+
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+        background: var(--border2);
+        border-radius: 2px;
+    }
+
+    &-left {
+        border-right: 1px solid var(--border);
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        transition: border-color var(--transition);
+    }
+
+    &-center {
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+        transition: border-color var(--transition);
+    }
+    // 🛠️ FIX DI SINI BRO: Diubah jadi &-right supaya sejajar dengan &-left dan &-center
+    &-right {
+        padding: 10px;
+        height: 100%;
+        max-height: 100%;
+        overflow-y: auto; // Memaksa muncul scrollbar di kolom kanan jika kontennya meluber
+        box-sizing: border-box;
+        display: block; // Mengabaikan flex-shrink kaku dari child-component
+        // Mengatur jarak antar komponen karena properti 'gap' tidak bekerja di display: block
+        & > div, & > .wrapper {
+            margin-bottom: 12px;
+            display: block;
+            height: auto;
+        }
+    }
+}

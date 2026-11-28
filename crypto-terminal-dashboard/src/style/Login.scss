@@ -1,0 +1,91 @@
+// Login page — uses the global theme tokens from index.css.
+.login-page {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+    background: var(--bg0);
+}
+
+.login-card {
+    width: min(360px, 100%);
+    background: var(--bg1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    h1 {
+        font-family: var(--font-display);
+        font-size: 18px;
+        font-weight: 800;
+    }
+
+    label {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+
+        span { font-size: 10px; color: var(--text2); }
+    }
+
+    input {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text1);
+        font-family: var(--font-mono);
+        font-size: 13px;
+        padding: 9px 10px;
+
+        &:focus { outline: none; border-color: var(--purple); box-shadow: var(--ring); }
+    }
+
+    button[type="submit"] {
+        margin-top: 4px;
+        background: var(--purple);
+        border: 1px solid var(--purple);
+        color: #fff;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 700;
+        padding: 10px;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+
+        &:disabled { opacity: 0.6; cursor: not-allowed; }
+        &:focus-visible { outline: none; box-shadow: var(--ring); }
+    }
+}
+
+.login-logo {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text1);
+
+    span { color: var(--green); }
+}
+
+.login-notice,
+.login-error {
+    font-size: 11px;
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+}
+
+.login-notice { background: var(--gold-dim); color: var(--text1); border: 1px solid var(--gold); }
+.login-error { background: var(--red-dim); color: var(--text1); border: 1px solid var(--red); }
+.login-hint { font-size: 10px; color: var(--text3); text-align: center; }
+
+.auth-checking {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    color: var(--text2);
+    background: var(--bg0);
+    font-size: 12px;
+}

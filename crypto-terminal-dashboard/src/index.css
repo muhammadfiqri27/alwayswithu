@@ -1,0 +1,109 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box
+}
+
+/*
+ * Theme tokens. Dark is the default/original look (data-theme unset or
+ * "dark"); light is a first-class second palette, not just an inverted
+ * afterthought — see the `[data-theme="light"]` block below.
+ *
+ * `--purple` doubles as this dashboard's signature brand accent (used for
+ * focus rings, the theme toggle, and the logo mark) precisely because it
+ * ISN'T one of the standard green/red trading-terminal colors every other
+ * crypto dashboard reaches for.
+ */
+:root {
+    --bg0: #08090d; --bg1: #0d0f14; --bg2: #121520; --bg3: #181c25; --bg4: #1e2330;
+    --border: #1f2535; --border2: #252d42;
+    --green: #00c076; --green2: #00a862; --green-dim: #0a2a1a;
+    --red: #f5384e; --red2: #d1273a; --red-dim: #2a0a10;
+    --blue: #4a9eff; --blue-dim: #0a1a3a;
+    --gold: #f5a623; --gold-dim: #2a1a05;
+    --purple: #9c6eff; --purple-dim: #1c1233;
+    /* text3 was #505a70 — too close in brightness to the near-black bg1/bg2
+     * (#0d0f14/#121520) to read comfortably at the 8-9px label sizes it's
+     * used at across the app. Lightened; text1/text2 already had good
+     * contrast and are unchanged. */
+    --text1: #e8ecf5; --text2: #8892a4; --text3: #737e9c;
+    --font-mono: 'JetBrains Mono', monospace;
+    --font-display: 'Syne', sans-serif;
+
+    --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.55);
+    --ring: 0 0 0 1px var(--purple), 0 0 0 4px rgba(156, 110, 255, 0.18);
+    --transition-fast: 120ms ease;
+    --transition: 200ms cubic-bezier(0.2, 0.7, 0.3, 1);
+
+    color-scheme: dark;
+}
+
+/* Light theme — a genuinely separate palette (soft off-white surfaces, ink
+ * text, lighter/tinted "dim" accent backgrounds), not an inverted dark. */
+[data-theme="light"] {
+    /* Card surface is a hair off pure white (#fbfbfe, not #ffffff), and text1
+     * stops short of pure black — that small amount of restraint is most of
+     * the difference between "clean" and "glaring" on a light background. */
+    --bg0: #eef0f5; --bg1: #fbfbfe; --bg2: #f3f4f9; --bg3: #e9ebf2; --bg4: #dee1eb;
+    --border: #e1e3ec; --border2: #cdd1e0;
+    --green: #04945e; --green2: #03824f; --green-dim: #e2f6ec;
+    --red: #d81b3f; --red2: #b81334; --red-dim: #fce6ea;
+    --blue: #1c6fe0; --blue-dim: #e7f0fe;
+    --gold: #b3720a; --gold-dim: #fbf0da;
+    --purple: #6d3fe0; --purple-dim: #efe7ff;
+    /* Darkened after feedback that light-mode text read as washed out —
+     * text1 is effectively black now, and text2/text3 are deep enough slate
+     * to stay legible even at the 8-9px label sizes used across the app. */
+    --text1: #101114; --text2: #40465c; --text3: #656b82;
+
+    --shadow-sm: 0 1px 2px rgba(24, 28, 43, 0.06);
+    --shadow-md: 0 8px 24px rgba(24, 28, 43, 0.09);
+    --shadow-lg: 0 16px 48px rgba(24, 28, 43, 0.14);
+    --ring: 0 0 0 1px var(--purple), 0 0 0 4px rgba(109, 63, 224, 0.14);
+
+    color-scheme: light;
+}
+
+html {
+    background: var(--bg0);
+}
+
+body {
+    background: var(--bg0);
+    color: var(--text1);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    overflow-x: hidden;
+    min-height: 600px;
+    transition: background-color var(--transition), color var(--transition);
+}
+
+/* Scrollbars follow the active theme instead of staying stuck dark-only. */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: var(--border2);
+    border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text3);
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    border: 0
+}

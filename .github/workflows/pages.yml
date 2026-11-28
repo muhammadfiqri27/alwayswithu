@@ -1,0 +1,55 @@
+# Builds the dashboard (crypto-terminal-dashboard/) and publishes it to GitHub Pages.
+# The bundle contains NO secrets: it only knows the public Worker URL. All OKX access happens in the Worker.
+name: Deploy dashboard to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "crypto-terminal-dashboard/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: crypto-terminal-dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: crypto-terminal-dashboard/package-lock.json
+      - run: npm ci
+      - run: npm run build
+        env:
+          # Project sites are served under /<repo>/.
+          VITE_BASE_PATH: /${{ github.event.repository.name }}/
+          # Public URL of the Cloudflare Worker (not a secret). Override with a repository variable WORKER_URL.
+          VITE_API_BASE_URL: ${{ vars.WORKER_URL || 'https://risk-management-calculator.fiqri-tools.workers.dev' }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: crypto-terminal-dashboard/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

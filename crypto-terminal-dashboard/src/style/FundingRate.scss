@@ -1,0 +1,68 @@
+.fr-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    min-width: 90px;
+    min-height: 90px;
+    width:fit-content;
+    height:fit-content;
+    max-width: 95vw;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    background-color: #fff;
+    padding: 12px;
+    box-shadow: 0 3px 5px rgba(0,0,0,0.1);
+
+    .pair {
+        font-size: 0.7rem;
+        color: #666;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin: 0;
+    }
+
+    .funding-rate {
+        font-size: 1.1rem;
+        color: #000;
+        font-weight: 700;
+        font-family: monospace;
+        font-variant-numeric: tabular-nums;
+        background: linear-gradient(180deg, #333 0%, #000 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        letter-spacing: -0.5px;
+        margin: 4px 0;
+        text-shadow: 0px 2px 4px rgba(0,0,0,0.05);
+    }
+
+    @keyframes funding-rate-flash {
+        0% {
+            opacity: 1;
+        }
+
+        50% {
+            opacity: 0.7;
+            transform: scale(1.02);
+        }
+
+        100% {
+            opacity: 1;
+        }
+    }
+
+    .funding-rate-updated {
+        animation: price-flash 0.3s ease-in-out;
+    }
+
+    .exchange {
+        font-size: 0.7rem;
+        font-weight: 1000;
+        text-transform:uppercase;
+        padding:2px 8px;
+        border-radius:4px;  
+        border: 1px solid;
+        letter-spacing:0.5px;
+    }
+}

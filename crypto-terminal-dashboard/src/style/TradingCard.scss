@@ -1,0 +1,80 @@
+/* Komponen visual yang dipakai bersama */
+.pos-card {
+    position: relative;
+    min-width: 100%;
+    box-sizing: border-box;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    scroll-snap-align: start;
+    padding: 12px; // Dikecilkan dari 16px
+    display: flex;
+    flex-direction: column;
+    gap: 8px; // Tambahkan gap agar elemen di dalamnya tidak bertumpuk
+    box-shadow: var(--shadow-sm);
+    transition: background-color var(--transition), border-color var(--transition);
+}
+
+.header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.pos-share-btn {
+    align-self: flex-end;
+}
+
+.pill {
+    font-size: 8px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+
+    &.p-long {
+        background: var(--green-dim);
+        color: var(--green);
+    }
+
+    &.p-short {
+        background: var(--red-dim);
+        color: var(--red);
+    }
+
+    &.p-iso {
+        background: var(--purple-dim);
+        color: var(--purple);
+    }
+
+    &.p-lev {
+        background: var(--gold-dim);
+        color: var(--gold);
+    }
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+
+    .stat-box {
+        background: var(--bg3);
+        border-radius: 8px;
+        padding: 6px;
+        text-align: center;
+    }
+
+    .stat-lbl {
+        font-size: 8px;
+        color: var(--text3);
+        text-transform: uppercase;
+        margin-bottom: 2px;
+    }
+
+    .stat-val {
+        font-size: 10px;
+        font-weight: 600;
+    }
+}

@@ -1,0 +1,180 @@
+// Self-contained (doesn't import another component's stylesheet), matching
+// the pattern the rest of the right-column widgets follow — e.g.
+// TriggeredFeed.scss / AccountRiskSummary.scss.
+.macro-cal-wrapper {
+    width: 100%;
+    background: var(--bg1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    box-shadow: var(--shadow-sm);
+    transition: background-color var(--transition), border-color var(--transition);
+
+    .mc-top-bar {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 10px;
+
+        .section-title {
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text2);
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+        }
+
+        .mc-sub {
+            font-family: var(--font-mono);
+            font-size: 8px;
+            color: var(--text3);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+    }
+
+    .mc-list {
+        max-height: 260px;
+        overflow-y: auto;
+        padding-right: 2px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+
+        &::-webkit-scrollbar {
+            width: 3px;
+        }
+
+        &::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        &::-webkit-scrollbar-thumb {
+            background: var(--border2);
+            border-radius: 2px;
+        }
+
+        .mc-empty {
+            font-family: var(--font-mono);
+            text-align: center;
+            padding: 24px 16px;
+            color: var(--text3);
+            font-size: 11px;
+            line-height: 1.6;
+
+            code {
+                background: rgba(255, 255, 255, 0.06);
+                color: var(--text2);
+                padding: 1px 5px;
+                border-radius: 3px;
+                font-size: 10px;
+            }
+
+            a {
+                display: inline-block;
+                margin-top: 4px;
+                color: var(--blue);
+                text-decoration: none;
+
+                &:hover {
+                    text-decoration: underline;
+                }
+            }
+        }
+
+        .mc-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg2);
+
+            // Already-released events fade back a bit so the eye lands on
+            // what's still coming up, without hiding the release entirely
+            // (actual/estimate/previous comparison is still useful after the fact).
+            &.past {
+                opacity: 0.55;
+            }
+
+            .mc-row1 {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+
+                .mc-country {
+                    font-family: var(--font-mono);
+                    font-size: 9px;
+                    font-weight: 700;
+                    color: var(--text2);
+                    letter-spacing: 0.3px;
+                    flex-shrink: 0;
+                }
+
+                .mc-event {
+                    flex: 1;
+                    min-width: 0;
+                    font-family: var(--font-mono);
+                    font-size: 11px;
+                    font-weight: 600;
+                    color: var(--text1);
+                    white-space: nowrap;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                }
+
+                .mc-badge {
+                    font-family: var(--font-mono);
+                    font-size: 8px;
+                    font-weight: 700;
+                    padding: 2px 6px;
+                    border-radius: 4px;
+                    text-transform: uppercase;
+                    flex-shrink: 0;
+                    background: var(--red-dim);
+                    color: var(--red);
+                    border: 1px solid color-mix(in srgb, var(--red) 25%, transparent);
+                }
+            }
+
+            .mc-row2 {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 6px;
+
+                .mc-time {
+                    font-family: var(--font-mono);
+                    font-size: 9px;
+                    color: var(--text3);
+                    flex-shrink: 0;
+                }
+
+                .mc-figures {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    min-width: 0;
+
+                    .mc-fig {
+                        font-family: var(--font-mono);
+                        font-size: 9px;
+                        color: var(--text1);
+                        white-space: nowrap;
+
+                        .lbl {
+                            color: var(--text3);
+                            margin-right: 2px;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
