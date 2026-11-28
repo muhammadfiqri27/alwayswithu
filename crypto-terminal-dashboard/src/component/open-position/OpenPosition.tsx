@@ -5,7 +5,6 @@ import renderCoinSvg from '../render-coin/RenderCoin';
 import { mapOkxPosition } from '../../utils/okxMappers';
 import { progressTierOf } from '../../utils/riskTiers';
 import ShareCard, { type ShareCardData } from '../share-card/ShareCard';
-import PositionCloseControls from './PositionCloseControls';
 import PairFilterChip from '../pair-search/PairFilterChip';
 import { matchesPair } from '../../utils/pair';
 import '../../style/OpenPosition.scss';
@@ -32,9 +31,9 @@ const OpenPositions: React.FC = () => {
         }
     };
 
-    // Data fetch + WS stream start live in MyPortfolio's mount effect (the
-    // parent that always renders this component) — starting them again here
-    // would double-dispatch and double-open the private WS stream.
+    // Data fetch + live updates start in the page's mount effect (the parent
+    // that always renders this component) — starting them again here would
+    // double-dispatch and double-subscribe.
     if (activePositions.length === 0) {
         return pairFilter && allPositions?.length
             ? <div className="no-pos">Tidak ada posisi {pairFilter} <PairFilterChip /></div>
@@ -142,15 +141,6 @@ const OpenPositions: React.FC = () => {
                                             </span>
                                         </div>
                                     </div>
-                                    {rawPos?.instId && (
-                                        <PositionCloseControls
-                                            instId={String(rawPos.instId)}
-                                            side={rawPos.posSide === 'long' ? 'LONG'
-                                                : rawPos.posSide === 'short' ? 'SHORT'
-                                                : parseFloat(rawPos.pos || '0') >= 0 ? 'LONG' : 'SHORT'}
-                                            marginMode={rawPos.mgnMode === 'isolated' ? 'ISOLATED' : 'CROSS'}
-                                        />
-                                    )}
                                 </div>
                             );
                         })}

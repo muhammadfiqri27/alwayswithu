@@ -5,8 +5,7 @@ import { fetchClosePosition, fetchFundingBalances } from "../../store/slices/Web
 import { setGoal } from "../../store/slices/GoalSlice";
 import "../../style/PortfolioOverview.scss";
 import PnlCalendar from "../pnl-calendar/PnlCalendar";
-import EquityHistoryChart from "../equity-history/EquityHistoryChart";
-import { useCountedClosedPositions } from "../../hooks/useIgnoredTrades";
+import PnlCurveChart from "../pnl-curve/PnlCurveChart";
 
 function PortfolioOverview() {
     const dispatch = useDispatch<AppDispatch>();
@@ -19,9 +18,8 @@ function PortfolioOverview() {
         closedHistoryError,
         fundingBalances,
         portfolio,
+        closedPositionsHistory,
     } = useSelector((state: RootState) => state.ws);
-    // Closed positions minus the ones the user chose to ignore ("abaikan trade ini").
-    const closedPositionsHistory = useCountedClosedPositions();
     // OKX Earn holdings (savings/staking) — informational, NOT part of the total above.
     const earnUsd = parseFloat(portfolio?.earnEquityUsd ?? "");
 
@@ -32,8 +30,8 @@ function PortfolioOverview() {
         dispatch(fetchClosePosition());
         dispatch(fetchFundingBalances());
 
-        // Unlike Trading equity (balanceData.eqUsd), which streams live over
-        // the STOMP feed and updates instantly, the Funding-wallet balance
+        // Unlike Trading equity (balanceData.eqUsd), which updates with every
+        // live poll of the Worker, the Funding-wallet balance
         // above was only ever fetched this one time on mount — there's no
         // realtime push for it. That made `combinedValue` below double-count
         // any amount moved between the two OKX buckets: transferring Funding
@@ -436,7 +434,7 @@ function PortfolioOverview() {
                     </div>
                 </div>
 
-                <EquityHistoryChart />
+                <PnlCurveChart />
             </div>
 
             <PnlCalendar />

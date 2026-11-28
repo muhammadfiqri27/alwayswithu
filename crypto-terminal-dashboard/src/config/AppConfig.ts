@@ -10,24 +10,18 @@ export const APP_CONFIG = {
 };
 
 /**
- * Per-wallet STOMP topics for account data ("/topic/w{index}/positions" etc.),
- * so each sub-account's stream stays separate. Must match backend Topics.forWallet.
+ * Per-wallet topic names for account data ("/topic/w{index}/positions" etc.), so each account's
+ * updates stay separate. They are just keys inside the browser (see services/liveClient.ts):
+ * the data behind them is polled from the Worker's GET /api/live.
  */
 export const walletTopics = (walletIndex: number) => ({
     positions: `/topic/w${walletIndex}/positions`,
     orders: `/topic/w${walletIndex}/orders`,
     balance: `/topic/w${walletIndex}/balance`,
     portfolio: `/topic/w${walletIndex}/portfolio`,
-    alerts: `/topic/w${walletIndex}/alerts`,
 });
 
-/** STOMP topics published by the backend. Account topics above are per wallet; ticker/cvd are global. */
+/** Market topic fed by OKX's public WebSocket (no key involved). Global, not per wallet. */
 export const TOPICS = {
     ticker: "/topic/ticker",
-    cvd: "/topic/cvd",
-    positions: "/topic/positions",
-    orders: "/topic/orders",
-    balance: "/topic/balance",
-    portfolio: "/topic/portfolio",
-    alerts: "/topic/alerts",
 } as const;

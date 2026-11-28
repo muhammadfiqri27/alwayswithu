@@ -18,7 +18,7 @@ function titleFor(t: TickerDto | null): string | null {
 /**
  * Navbar BTC price chip: live price + 24h change, flashes green/red on each
  * move, mirrors the price into the browser tab title, and opens the price
- * popover (details + price alerts) on click.
+ * popover (24h details, funding) on click.
  */
 export default function BtcPriceChip() {
     const { ticker, connected } = useBtcTicker();

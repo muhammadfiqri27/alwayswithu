@@ -48,13 +48,10 @@ const ORDER_CONFIG: Record<OrderType, OrderConfig> = {
 
 interface OrderCardProps {
     order: Order;
-    onCancel: (order: Order) => void;
-    /** Undefined = editing isn't wired up, so the button is hidden. */
-    onEdit?: (order: Order) => void;
-    cancelling: boolean;
 }
 
-function OrderCard({ order, onCancel, onEdit, cancelling }: OrderCardProps) {
+/** Read-only card: orders can only be placed, changed or cancelled in OKX itself. */
+function OrderCard({ order }: OrderCardProps) {
     const cfg = ORDER_CONFIG[order.type] || {
         label: "Unknown",
         accentColor: "#64748b",
@@ -89,17 +86,6 @@ function OrderCard({ order, onCancel, onEdit, cancelling }: OrderCardProps) {
                     </div>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                    {onEdit && (
-                        <button type="button" onClick={() => onEdit(order)} className="nav-btn" style={{ padding: '4px 8px' }}
-                                aria-label={`Edit order ${order.pair}`}>✎</button>
-                    )}
-                    <button type="button" onClick={() => onCancel(order)} className="nav-btn" style={{ padding: '4px 8px' }}
-                            disabled={cancelling || !order.instId} aria-label={`Cancel order ${order.pair}`}
-                            title={order.instId ? "Cancel order" : "Instrumen order tidak diketahui"}>
-                        {cancelling ? "…" : "✕"}
-                    </button>
-                </div>
             </div>
 
             <div className="stats-grid">
@@ -120,16 +106,7 @@ function OrderCard({ order, onCancel, onEdit, cancelling }: OrderCardProps) {
     );
 }
 
-interface ActiveOrdersProps {
-    onEdit?: (order: Order) => void;
-    /** Resolves when OKX confirmed; rejects with a readable message when it refused. */
-    onCancel?: (order: Order) => Promise<void>;
-}
-
-export default function ActiveOrders({
-    onEdit,
-    onCancel,
-}: ActiveOrdersProps) {
+export default function ActiveOrders() {
 
     const rawOrders = useSelector((state: RootState) => state.ws.activeOrders);
     const pairFilter = useSelector((state: RootState) => state.pairFilter.pair);
@@ -153,51 +130,6 @@ export default function ActiveOrders({
     const startIndex = (currentPage - 1) * itemsPerPage;
     const paginatedList = list.slice(startIndex, startIndex + itemsPerPage);
 
-    const [cancelling, setCancelling] = useState<Set<string | number>>(new Set());
-    const [cancelError, setCancelError] = useState<string | null>(null);
-    const [confirmAll, setConfirmAll] = useState(false);
-
-    /** Returns null on success, else a readable "<pair>: <reason>". */
-    const runCancel = async (order: Order): Promise<string | null> => {
-        if (!onCancel) return `${order.pair}: cancel tidak tersedia`;
-        setCancelling((s) => new Set(s).add(order.id));
-        try {
-            await onCancel(order);
-            return null;
-        } catch (e: unknown) {
-            return `${order.pair}: ${e instanceof Error ? e.message : String(e)}`;
-        } finally {
-            setCancelling((s) => {
-                const next = new Set(s);
-                next.delete(order.id);
-                return next;
-            });
-        }
-    };
-
-    const handleCancel = async (order: Order) => {
-        setCancelError(null);
-        setCancelError(await runCancel(order));
-    };
-
-    /** Cancels every order currently listed (respects the navbar pair filter), one by one. */
-    const handleCancelAll = async () => {
-        setConfirmAll(false);
-        setCancelError(null);
-        const targets = list.filter((o) => o.instId);
-        const failures: string[] = [];
-        for (const o of targets) {
-            const err = await runCancel(o);
-            if (err) failures.push(err);
-        }
-        if (failures.length > 0) {
-            setCancelError(`${failures.length} dari ${targets.length} order gagal di-cancel:\n${failures.join("\n")}`);
-        }
-    };
-
-    const handleEdit = onEdit ? (order: Order) => onEdit(order) : undefined;
-
-  
 
     return (
         <div className="active-orders-wrapper">
@@ -208,41 +140,14 @@ export default function ActiveOrders({
                     <span className="count-badge">{list.length}</span>
                     <PairFilterChip />
                 </div>
-                {list.length > 0 && onCancel && (
-                    confirmAll ? (
-                        <span className="cancel-all-confirm">
-                            <button type="button" onClick={() => void handleCancelAll()} className="btn-cancel-all">
-                                Ya, cancel {list.length}
-                            </button>
-                            <button type="button" onClick={() => setConfirmAll(false)} className="nav-btn">Batal</button>
-                        </span>
-                    ) : (
-                        <button type="button" onClick={() => setConfirmAll(true)} className="btn-cancel-all" disabled={cancelling.size > 0}>
-                            Cancel all
-                        </button>
-                    )
-                )}
             </div>
-
-            {cancelError && (
-                <div className="orders-error" role="alert">
-                    <span>{cancelError}</span>
-                    <button type="button" onClick={() => setCancelError(null)} aria-label="Tutup pesan">×</button>
-                </div>
-            )}
 
             <div className="orders-scroll-viewport">
                 {list.length === 0 ? (
                     <div className="no-orders">No active orders</div>
                 ) : (
                     paginatedList.map((order) => (
-                        <OrderCard
-                            key={order.id}
-                            order={order}
-                            onCancel={(o) => void handleCancel(o)}
-                            onEdit={handleEdit}
-                            cancelling={cancelling.has(order.id)}
-                        />
+                        <OrderCard key={order.id} order={order} />
                     ))
                 )}
             </div>
@@ -281,4 +186,4 @@ export default function ActiveOrders({
     );
 }
 
-export type { Order, OrderType, ActiveOrdersProps };
+export type { Order, OrderType };

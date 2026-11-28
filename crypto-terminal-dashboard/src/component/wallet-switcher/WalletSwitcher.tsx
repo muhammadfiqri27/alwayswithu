@@ -6,11 +6,7 @@ import { wsActions } from "../../store/slices/WebSocketSlice";
 import { setWalletIndex } from "../../services/walletState";
 import { api } from "../../services/apiClient";
 import type { PortfolioSummaryDto } from "../../services/types";
-import { journalApi } from "../../services/journalApi";
-import type { OverallStats } from "../../services/journalTypes";
-import { rangeStart } from "../journal/journalFormat";
-import OverallStatsModal from "../overall/OverallStatsModal";
-import { walletColor, walletInitials } from "../overall/walletColors";
+import { walletColor, walletInitials } from "./walletColors";
 import "../../style/WalletSwitcher.scss";
 
 const num = (v?: string | null) => {
@@ -28,9 +24,9 @@ const equityOf = (s?: PortfolioSummaryDto) => num(s?.combinedEquityUsd) ?? num(s
 
 
 /**
- * Real wallet switcher: lists the OKX sub-accounts configured on the backend
+ * Wallet switcher: lists the OKX accounts configured in the Worker
  * (GET /api/wallets) with a live equity/uPnL preview, and switches the whole
- * UI (REST defaults, realtime topics, journal, order panel) to the chosen one.
+ * UI (REST defaults and live updates) to the chosen one.
  */
 export default function WalletSwitcher() {
     const dispatch = useDispatch<AppDispatch>();
@@ -40,8 +36,6 @@ export default function WalletSwitcher() {
     const [previewIndex, setPreviewIndex] = useState(selectedIndex);
     const [summaries, setSummaries] = useState<Record<number, PortfolioSummaryDto | undefined>>({});
     const [summaryError, setSummaryError] = useState<string | null>(null);
-    const [overallPreview, setOverallPreview] = useState<OverallStats | null>(null);
-    const [overallOpen, setOverallOpen] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -72,10 +66,6 @@ export default function WalletSwitcher() {
             setSummaries(next);
             if (failed > 0) setSummaryError(`${failed} wallet gagal dimuat — cek API key OKX (harus aktif dan read-only)`);
         });
-        // Preview numbers for the "Statistik gabungan" button (same 30D default as the popup).
-        journalApi.getOverall({ from: rangeStart("30D") })
-            .then(setOverallPreview)
-            .catch(() => setOverallPreview(null));
     };
 
     const switchTo = useCallback((index: number) => {
@@ -89,17 +79,6 @@ export default function WalletSwitcher() {
         setIsOpen(false);
         switchTo(previewIndex);
     };
-
-    const openOverall = () => {
-        setIsOpen(false);
-        setOverallOpen(true);
-    };
-    const closeOverall = useCallback(() => setOverallOpen(false), []);
-    const openWalletJournal = useCallback((index: number) => {
-        setOverallOpen(false);
-        switchTo(index);
-        window.location.hash = "#/journal";
-    }, [switchTo]);
 
     const active = wallets.find((w) => w.index === selectedIndex);
     const totals = wallets.reduce(
@@ -137,7 +116,7 @@ export default function WalletSwitcher() {
                         </div>
 
                         {/* Equity = Trading + Funding (trading capital). Earn is listed on its own and only
-                            added in "Total Aset" — it never feeds BALANCE, PnL or Equity History. */}
+                            added in "Total Aset" — it never feeds BALANCE or PnL. */}
                         <div className="popup-summary four">
                             <div className="sum-cell">
                                 <div className="sum-v white">{usd(totals.equity)}</div>
@@ -156,27 +135,6 @@ export default function WalletSwitcher() {
                                 <div className="sum-l">Unrealized PnL</div>
                             </div>
                         </div>
-
-                        <button type="button" className="ws-overall" onClick={openOverall}>
-                            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-                                <circle cx="6.5" cy="9" r="5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                                <circle cx="11.5" cy="9" r="5" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                            </svg>
-                            <span className="ws-overall-text">
-                                <span className="ws-overall-title">Statistik gabungan</span>
-                                <span className="ws-overall-sub">
-                                    {overallPreview
-                                        ? `${overallPreview.summary.totalTrades} trade · ${overallPreview.wallets.filter((w) => w.included).length} wallet · 30D`
-                                        : "Semua wallet · 30D"}
-                                </span>
-                            </span>
-                            {overallPreview && overallPreview.summary.totalTrades > 0 && (
-                                <span className={`ws-overall-pnl ${overallPreview.summary.netPnl < 0 ? "red" : "green"}`}>
-                                    {usd(overallPreview.summary.netPnl, true)}
-                                </span>
-                            )}
-                            <span className="ws-overall-arrow" aria-hidden="true">→</span>
-                        </button>
 
                         {summaryError && <div className="ws-error">{summaryError}</div>}
 
@@ -230,8 +188,6 @@ export default function WalletSwitcher() {
                     </div>
                 </div>
             )}
-
-            {overallOpen && <OverallStatsModal onClose={closeOverall} onOpenWalletJournal={openWalletJournal} />}
         </div>
     );
 }

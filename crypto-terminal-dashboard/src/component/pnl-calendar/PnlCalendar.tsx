@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { useCountedClosedPositions } from "../../hooks/useIgnoredTrades";
-import { generateDummyAugustTrades } from "../../utils/dummyTradeData";
+import { useSelector } from "react-redux";
+import type { RootState } from "../../store";
 import "../../style/PnlCalendar.scss";
 
 const WEEKDAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -33,18 +33,10 @@ interface DayAgg {
 }
 
 function PnlCalendar() {
-    // Ignored trades ("abaikan trade ini") are left out of the calendar too.
-    const closedPositionsHistory = useCountedClosedPositions();
+    // Closed positions of the active wallet, straight from OKX positions-history.
+    const closedPositionsHistory = useSelector((state: RootState) => state.ws.closedPositionsHistory);
     const [viewDate, setViewDate] = useState(() => new Date());
-
-    // TESTING ONLY — override lokal (bukan Redux) buat preview kalender penuh
-    // sebulan pakai data dummy: 29 profit, 2 loss, random tapi nggak pernah
-    // lebih dari $100. Sengaja disimpan sebagai state KOMPONEN INI SENDIRI
-    // (bukan di-dispatch ke store global) supaya nggak ketimpa/kesenggol
-    // fetch atau STOMP update lain di aplikasi, dan supaya nyala/matinya
-    // instan tanpa gantung ke re-render bagian lain.
-    const [demoTrades, setDemoTrades] = useState<any[] | null>(null);
-    const sourceTrades = demoTrades ?? closedPositionsHistory;
+    const sourceTrades = closedPositionsHistory;
 
     // Warna ikut CSS theme var (bukan hex hardcoded) — konsisten sama pola di
     // PortfolioOverview, biar otomatis nyambung kalau palet warna app diganti.
@@ -52,13 +44,13 @@ function PnlCalendar() {
     const themeGreen = rootStyles?.getPropertyValue("--green").trim() || "#00c076";
     const themeRed = rootStyles?.getPropertyValue("--red").trim() || "#f5384e";
 
-    // Fullscreen/detail popup — sama polanya kaya EquityHistoryChart: chart/grid
+    // Fullscreen/detail popup — sama polanya kaya PnlCurveChart: chart/grid
     // kecil di card tetep ada, klik dia (atau tombol "⤢") buka versi lebih
     // gede dari kalender yang sama, biar tanggal & angka PnL lebih kebaca.
     const [showDetail, setShowDetail] = useState(false);
 
     // Agregasi PnL realized per tanggal (local date, dari seluruh riwayat yang
-    // ke-fetch, atau dari `demoTrades` kalau lagi mode dummy). Semua hari
+    // ke-fetch dari OKX). Semua hari
     // profit dikasih satu warna hijau flat yang sama (begitu juga loss dengan
     // merah) — nggak ada gradasi tua/muda berdasarkan besar kecilnya PnL,
     // cukup nunjukin profit-or-loss aja per hari.
@@ -98,27 +90,6 @@ function PnlCalendar() {
     const goPrevMonth = () => setViewDate(new Date(year, month - 1, 1));
     const goNextMonth = () => setViewDate(new Date(year, month + 1, 1));
     const goToday = () => setViewDate(new Date());
-
-    // TESTING ONLY — toggle: sekali klik isi trade dummy Agustus (dan pindah
-    // tampilan ke Agustus tahun berjalan biar langsung kelihatan meskipun
-    // lagi lihat bulan lain), klik lagi buat balik ke data asli.
-    //
-    // Cuma diisi sampai TANGGAL HARI INI — jangan bikin trade dummy di
-    // tanggal yang belum kejadian. 0 loss dulu karena baru separuh bulan
-    // jalan; kalau bulannya udah lewat, baru diisi penuh sebulan dengan 2 loss.
-    const toggleDummyData = () => {
-        if (demoTrades) {
-            setDemoTrades(null);
-            return;
-        }
-        const now = new Date();
-        const daysInAugust = new Date(year, 8, 0).getDate(); // 31
-        const isCurrentAugust = now.getFullYear() === year && now.getMonth() === 7;
-        const daysToFill = isCurrentAugust ? now.getDate() : daysInAugust;
-        const lossCount = isCurrentAugust ? 0 : 2;
-        setDemoTrades(generateDummyAugustTrades(year, { days: daysToFill, lossCount }));
-        setViewDate(new Date(year, 7, 1));
-    };
 
     // Header total dipakai dua kali (card kecil + modal detail) — dibikin
     // fragment sekali biar nggak dobel logic format angka.
@@ -217,19 +188,6 @@ function PnlCalendar() {
                 <span className="pnlcal-title">PnL Calendar</span>
                 <div className="pnlcal-header-right">
                     {totalBadge}
-                    <button
-                        type="button"
-                        className={`pnlcal-dummy-btn${demoTrades ? " active" : ""}`}
-                        onClick={toggleDummyData}
-                        title={
-                            demoTrades
-                                ? "Matikan data dummy, balik ke data asli"
-                                : "Isi data dummy Agustus (testing tampilan doang, nggak nyentuh data asli)"
-                        }
-                        aria-label="Toggle data dummy Agustus"
-                    >
-                        🎲 {demoTrades ? "Dummy ON" : "Dummy"}
-                    </button>
                     <button
                         type="button"
                         className="pnlcal-detail-btn"

@@ -51,24 +51,7 @@
             }
         }
 
-        .btn-cancel-all {
-            font-family: var(--font-mono);
-            font-size: 10px;
-            color: var(--text3);
-            background: none;
-            border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 4px 10px;
-            cursor: pointer;
-            transition: all 0.15s;
-
-            &:hover {
-                background: color-mix(in srgb, var(--red) 10%, transparent);
-                color: var(--red);
-                border-color: color-mix(in srgb, var(--red) 30%, transparent);
             }
-        }
-    }
 
     .orders-scroll-viewport {
         max-height: 290px; // Membatasi tinggi agar memicu scroll internal di dalam box kontainer
@@ -262,8 +245,6 @@
     border-radius: 10px;
 }
 
-
-
 .card-header {
     display: flex;
     align-items: flex-start;
@@ -306,8 +287,6 @@
     margin-top: 4px;
 }
 
-
-
 // Navigasi
 .nav-row {
     display: flex;
@@ -341,33 +320,4 @@
     font-size: 11px;
     color: var(--text3);
 }
-.orders-error {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    margin: 0 0 8px;
-    padding: 6px 8px;
-    font-size: 10px;
-    line-height: 1.5;
-    color: var(--text1);
-    background: var(--red-dim);
-    border: 1px solid var(--red);
-    border-radius: 6px;
 
-    span { flex: 1; word-break: break-word; white-space: pre-line; }
-
-    button {
-        background: none;
-        border: none;
-        color: var(--text2);
-        font-size: 13px;
-        line-height: 1;
-        cursor: pointer;
-    }
-}
-
-.cancel-all-confirm {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}

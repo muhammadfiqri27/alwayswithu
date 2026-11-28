@@ -1,7 +1,6 @@
-// Small additions layered on top of PortfolioOverview.scss's existing
-// .sparkline-header / .sparkline-title / .sparkline-value / .sparkline-wrap
-// (this component reuses those classes directly for consistent chrome —
-// it's a swap-in for the old "Equity Curve" sparkline, not a new widget).
+// Realized PnL curve (cumulative PnL of closed OKX positions). Small additions layered on top of
+// PortfolioOverview.scss's .sparkline-header / .sparkline-title / .sparkline-value / .sparkline-wrap,
+// which this component reuses for consistent chrome. Class names keep the old "eh-" prefix.
 .eh-range-tabs-mini {
     display: flex;
     gap: 3px;
@@ -212,4 +211,11 @@
 .eh-detail-chart-wrap {
     position: relative;
     height: 320px;
+}
+
+.eh-detail-note {
+    margin: 8px 0 0;
+    font-size: 10px;
+    line-height: 1.4;
+    color: var(--text3);
 }

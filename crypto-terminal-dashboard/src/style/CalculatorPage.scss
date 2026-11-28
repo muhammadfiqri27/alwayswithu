@@ -1,0 +1,120 @@
+// CALCULATOR TAB (#/calc): position calculator | plan chart + positions/orders.
+// Theme tokens come from index.css, .card chrome from MyPortfolio.scss.
+
+.calc-page {
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) 1fr;
+    height: calc(100vh - 44px);
+    overflow: hidden;
+
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+}
+
+.cp-col {
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    &::-webkit-scrollbar { width: 3px; }
+    &::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+}
+
+.cp-left { border-right: 1px solid var(--border); }
+
+.cp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 10px;
+    align-items: start;
+}
+
+// Narrow screens (phones/tablets): one column, calculator first, then the chart and positions.
+@media (max-width: 900px) {
+    .calc-page {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        overflow: visible;
+    }
+    .cp-col { overflow: visible; border-right: none; padding: 10px 12px; }
+}
+
+// ---- plan chart ----------------------------------------------------------------
+
+.pc-bars {
+    display: inline-flex;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+
+    button {
+        background: transparent;
+        border: none;
+        color: var(--text2);
+        font-family: var(--font-mono);
+        font-size: 10px;
+        padding: 3px 8px;
+        cursor: pointer;
+
+        &.active { background: var(--purple-dim); color: var(--text1); }
+        &:focus-visible { outline: none; box-shadow: inset var(--ring); }
+    }
+}
+
+.pc-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 10px;
+    margin-bottom: 6px;
+    font-variant-numeric: tabular-nums;
+}
+
+.pc-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: var(--text2);
+
+    &::before { content: ""; width: 12px; height: 2px; border-radius: 1px; background: currentColor; }
+    &.entry { color: var(--blue); }
+    &.sl { color: var(--red); }
+    &.tp { color: var(--green); }
+    &.rr { color: var(--text1); &::before { display: none; } }
+}
+
+.pc-warn {
+    font-size: 10px;
+    color: var(--text1);
+    background: var(--red-dim);
+    border: 1px solid var(--red);
+    border-radius: var(--radius-sm);
+    padding: 5px 8px;
+    margin-bottom: 6px;
+}
+
+.pc-wrap { width: 100%; min-width: 0; svg { display: block; } }
+.pc-empty { display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--text3); }
+
+.pc-grid { stroke: var(--border); stroke-dasharray: 2 4; }
+.pc-axis { fill: var(--text3); font-size: 9px; font-family: var(--font-mono); }
+
+.pc-up { line { stroke: var(--green); } rect { fill: var(--green); } }
+.pc-down { line { stroke: var(--red); } rect { fill: var(--red); } }
+
+.pc-zone { &.risk { fill: var(--red); fill-opacity: 0.12; } &.reward { fill: var(--green); fill-opacity: 0.12; } }
+
+.pc-line {
+    line { stroke-width: 1.2; stroke-dasharray: 5 4; }
+    text { font-size: 9px; font-weight: 700; font-family: var(--font-mono); fill: #fff; }
+
+    &.entry { line { stroke: var(--blue); } rect { fill: var(--blue); } }
+    &.sl { line { stroke: var(--red); } rect { fill: var(--red); } }
+    &.tp { line { stroke: var(--green); } rect { fill: var(--green); } }
+    &.last { line { stroke: var(--text3); stroke-dasharray: 1 3; } rect { fill: var(--bg3); } text { fill: var(--text1); } }
+}

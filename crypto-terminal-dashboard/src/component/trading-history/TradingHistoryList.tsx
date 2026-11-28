@@ -1,10 +1,6 @@
 import { useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { type AppDispatch, type RootState } from "../../store";
-import { journalApi } from "../../services/journalApi";
-import { getWalletIndex } from "../../services/walletState";
-import { setExcludedIds } from "../../store/slices/ExcludedTradesSlice";
-import { useIgnoredTrades } from "../../hooks/useIgnoredTrades";
+import { useSelector } from "react-redux";
+import { type RootState } from "../../store";
 import "../../style/TradingHistoryList.scss";
 import renderCoinSvg from '../render-coin/RenderCoin';
 import { api } from "../../services/apiClient";
@@ -17,17 +13,6 @@ interface RealizedEventsState {
     error?: string;
     items: Record<string, any>[];
 }
-
-interface JournalState {
-    loading: boolean;
-    saving?: boolean;
-    error?: string;
-    note: string;
-    tags: string[];
-    dirty?: boolean;
-    savedAt?: number;
-}
-
 
 const formatUsd = (v: number, d = 2) => '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const formatPrc = (v: number) => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -53,8 +38,7 @@ const formatDateTime = (ts: string | number) => {
 const truncateMiddle = (s: string, front = 6, back = 4) =>
     s.length <= front + back + 1 ? s : `${s.slice(0, front)}…${s.slice(-back)}`;
 
-// Shared by the journal-save / journal-fetch / realized-events fetches below,
-// which each need to turn a thrown value into a user-facing message.
+// Turns a thrown value into a user-facing message for the realized-events fetch below.
 const errorMessage = (err: unknown, fallback: string) =>
     err instanceof Error ? err.message : fallback;
 
@@ -86,51 +70,7 @@ function TradingHistoryList() {
     const [peModal, setPeModal] = useState<{ ev: Record<string, any>; coin: string } | null>(null);
     const [shareData, setShareData] = useState<ShareCardData | null>(null);
     const [copiedOrderId, setCopiedOrderId] = useState<string | null>(null);
-    const [journalById, setJournalById] = useState<Record<string, JournalState>>({});
-    // Text currently being typed into the "add tag" input — kept separate
-    // from journalById.tags since this is the raw draft before Enter/comma commits it.
-    const [tagDraftById, setTagDraftById] = useState<Record<string, string>>({});
     const itemsPerPage = 10;
-
-    // ---- "Abaikan trade ini" (ignored trades are hidden + never counted) ----
-    const dispatch = useDispatch<AppDispatch>();
-    const ignored = useIgnoredTrades();
-    const [showIgnored, setShowIgnored] = useState(false);
-    const [candidatesOnly, setCandidatesOnly] = useState(false);
-    const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
-    const [ignoreBusy, setIgnoreBusy] = useState(false);
-    const [ignoreMsg, setIgnoreMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
-
-    const applyIgnore = async (keys: string[], excluded: boolean) => {
-        if (keys.length === 0) return;
-        setIgnoreBusy(true);
-        setIgnoreMsg(null);
-        try {
-            const walletIndex = getWalletIndex();
-            const r = await journalApi.setOkxExcluded(keys, excluded, walletIndex);
-            dispatch(setExcludedIds({ walletIndex, ids: r.excludedIds }));
-            setSelectedKeys(new Set());
-            const missing = r.notFound > 0 ? ` ${r.notFound} tidak ditemukan di riwayat OKX.` : "";
-            setIgnoreMsg({
-                kind: r.notFound > 0 ? "err" : "ok",
-                text: excluded
-                    ? `${r.changed} trade diabaikan — tidak dihitung di statistik.${missing}`
-                    : `${r.changed} trade dihitung lagi.`,
-            });
-        } catch (e: unknown) {
-            setIgnoreMsg({ kind: "err", text: e instanceof Error ? e.message : "Gagal mengubah status abaikan" });
-        } finally {
-            setIgnoreBusy(false);
-        }
-    };
-
-    const toggleSelected = (key: string) =>
-        setSelectedKeys((prev) => {
-            const next = new Set(prev);
-            if (next.has(key)) next.delete(key);
-            else next.add(key);
-            return next;
-        });
 
     const openPeModal = (ev: Record<string, any>, coin: string) => setPeModal({ ev, coin });
     const closePeModal = () => setPeModal(null);
@@ -161,59 +101,6 @@ function TradingHistoryList() {
         navigator.clipboard.writeText(id).catch(() => {});
         setCopiedOrderId(id);
         setTimeout(() => setCopiedOrderId(prev => (prev === id ? null : prev)), 1200);
-    };
-
-    const setJournalNote = (posId: string, note: string) =>
-        setJournalById(prev => ({ ...prev, [posId]: { ...prev[posId], note, dirty: true } }));
-
-    const addJournalTag = (posId: string) => {
-        const draft = (tagDraftById[posId] || "").trim();
-        if (!draft) return;
-        setJournalById(prev => {
-            const current = prev[posId];
-            if (!current || current.tags.includes(draft)) return prev;
-            return { ...prev, [posId]: { ...current, tags: [...current.tags, draft], dirty: true } };
-        });
-        setTagDraftById(prev => ({ ...prev, [posId]: "" }));
-    };
-
-    const removeJournalTag = (posId: string, tag: string) =>
-        setJournalById(prev => {
-            const current = prev[posId];
-            if (!current) return prev;
-            return { ...prev, [posId]: { ...current, tags: current.tags.filter(t => t !== tag), dirty: true } };
-        });
-
-    // `key` = journalKey ("<posId>:<cTime>") — OKX reuses posId across position
-    // lifecycles, so posId alone would show one lifecycle's note on another.
-    const saveJournal = (key: string, posId: string, cTime?: string) => {
-        const current = journalById[key];
-        if (!current) return;
-        setJournalById(prev => ({ ...prev, [key]: { ...prev[key], saving: true, error: undefined } }));
-        api.saveJournal(posId, { note: current.note, tags: current.tags }, cTime)
-            .then((res) => {
-                setJournalById(prev => ({
-                    ...prev,
-                    [key]: {
-                        ...prev[key],
-                        note: res?.note ?? prev[key].note,
-                        tags: res?.tags ?? prev[key].tags,
-                        saving: false,
-                        dirty: false,
-                        savedAt: Date.now(),
-                    }
-                }));
-            })
-            .catch((err: unknown) => {
-                setJournalById(prev => ({
-                    ...prev,
-                    [key]: {
-                        ...prev[posId],
-                        saving: false,
-                        error: errorMessage(err, "Gagal menyimpan journal")
-                    }
-                }));
-            });
     };
 
     const mappedTrades = closedPositionsHistory.map((t, idx) => {
@@ -259,12 +146,6 @@ function TradingHistoryList() {
 
         return {
             id: uniqueId,
-            // Journal key — use OKX's own posId when present (stable across
-            // reloads), falling back to uniqueId otherwise.
-            posId: t.posId || uniqueId,
-            // OKX open time (epoch ms, as sent by OKX) — pins the exact position lifecycle.
-            cTime: t.cTime ? String(t.cTime) : undefined,
-            journalKey: `${t.posId || uniqueId}:${t.cTime || ""}`,
             instId: t.instId || `${coinTicker}-USDT-SWAP`,
             coin: coinTicker,
             isLong: calculatedIsLong,
@@ -278,7 +159,6 @@ function TradingHistoryList() {
             fee: fee,
             pnlPct: pnlPct,
             dur: durationInMinutes,
-            note: pnl > 0 ? "TP Hit" : "SL Hit",
             entryPrice,
             exitPrice,
             liqPrice,
@@ -293,30 +173,6 @@ function TradingHistoryList() {
         const willExpand = expandedId !== trade.id;
         setExpandedId(willExpand ? trade.id : null);
         if (!willExpand) return;
-
-        // Journal note/tags — fetched once per posId, same pattern as
-        // eventsById below (don't re-call the API if already loaded/loading).
-        if (!journalById[trade.journalKey]) {
-            setJournalById(prev => ({ ...prev, [trade.journalKey]: { loading: true, note: "", tags: [] } }));
-            api.getJournal(trade.posId, trade.cTime)
-                .then(res => {
-                    setJournalById(prev => ({
-                        ...prev,
-                        [trade.journalKey]: { loading: false, note: res.note || "", tags: res.tags || [] }
-                    }));
-                })
-                .catch((err: unknown) => {
-                    setJournalById(prev => ({
-                        ...prev,
-                        [trade.journalKey]: {
-                            loading: false,
-                            note: "",
-                            tags: [],
-                            error: errorMessage(err, "Gagal memuat journal")
-                        }
-                    }));
-                });
-        }
 
         // Already fetched (or currently loading) — don't call the API again.
         if (eventsById[trade.id]) return;
@@ -338,20 +194,8 @@ function TradingHistoryList() {
             });
     };
 
-    const keyOf = (t: { posId: string; cTime?: string }) => (t.cTime ? `${t.posId}:${t.cTime}` : null);
-    const isIgnored = (t: { posId: string; cTime?: string }) => {
-        const k = keyOf(t);
-        return k !== null && ignored.has(k);
-    };
-    /** Likely a test / fee-only trade: very short, or the move was right but fees made it a loss. */
-    const candidateReason = (t: { dur: number; pnl: number; fee: number }) =>
-        t.pnl < 0 && t.pnl + t.fee > 0 ? "kalah karena fee" : t.dur <= 5 ? "≤ 5 menit" : null;
-    const ignoredCount = mappedTrades.filter(t => matchesPair(t.instId, pairFilter) && isIgnored(t)).length;
-
     const filteredTrades = mappedTrades.filter(t => {
         if (!matchesPair(t.instId, pairFilter)) return false;
-        if (isIgnored(t) && !showIgnored) return false;
-        if (candidatesOnly && (isIgnored(t) || !candidateReason(t))) return false;
         if (filter === "win") return t.pnl > 0;
         if (filter === "loss") return t.pnl <= 0;
         if (filter === "long") return t.isLong === true;
@@ -359,15 +203,11 @@ function TradingHistoryList() {
         return true;
     });
 
-    // Stats never include ignored trades, even while they are shown.
-    const countedTrades = filteredTrades.filter(t => !isIgnored(t));
+    const countedTrades = filteredTrades;
     const totalPnl = countedTrades.reduce((s, t) => s + t.pnl, 0);
     const winsCount = countedTrades.filter(t => t.pnl > 0).length;
     const winRate = countedTrades.length ? (winsCount / countedTrades.length) * 100 : 0;
     const pnlArray = countedTrades.map(t => t.pnl);
-    const selectableKeys = candidatesOnly
-        ? filteredTrades.map(keyOf).filter((k): k is string => k !== null && !ignored.has(k))
-        : [];
     const bestTrade = pnlArray.length ? Math.max(...pnlArray) : 0;
     const worstTrade = pnlArray.length ? Math.min(...pnlArray) : 0;
 
@@ -398,56 +238,14 @@ function TradingHistoryList() {
                 </div>
                 <div className="filters">
                     <button className={`fb ${filter === 'all' ? 'on' : ''}`} onClick={() => handleFilterChange('all')}>All</button>
-                    <div style={{ margin: '0 8px', borderLeft: '1px solid #333', height: '16px' }} /> {/* Separator */}
+                    <div className="fsep" aria-hidden="true" />
                     <button className={`fb ${filter === 'win' ? 'on' : ''}`} onClick={() => handleFilterChange('win')}>Profit</button>
                     <button className={`fb ${filter === 'loss' ? 'on' : ''}`} onClick={() => handleFilterChange('loss')}>Loss</button>
-                    <div style={{ margin: '0 8px', borderLeft: '1px solid #333', height: '16px' }} /> {/* Separator */}
+                    <div className="fsep" aria-hidden="true" />
                     <button className={`fb ${filter === 'long' ? 'on' : ''}`} onClick={() => handleFilterChange('long')}>Long</button>
                     <button className={`fb ${filter === 'short' ? 'on' : ''}`} onClick={() => handleFilterChange('short')}>Short</button>
-                    <div style={{ margin: '0 8px', borderLeft: '1px solid #333', height: '16px' }} /> {/* Separator */}
-                    <button className={`fb ${candidatesOnly ? 'on' : ''}`} aria-pressed={candidatesOnly}
-                            title="Trade ≤ 5 menit atau yang kalah karena fee — kemungkinan trade test"
-                            onClick={() => { setCandidatesOnly(v => !v); setSelectedKeys(new Set()); setCurrentPage(1); }}>
-                        Kandidat test
-                    </button>
-                    {ignoredCount > 0 && (
-                        <button className={`fb ${showIgnored ? 'on' : ''}`} aria-pressed={showIgnored}
-                                onClick={() => { setShowIgnored(v => !v); setCurrentPage(1); }}>
-                            Diabaikan ({ignoredCount})
-                        </button>
-                    )}
                 </div>
             </div>
-
-            {(candidatesOnly || ignoreMsg) && (
-                <div className="ignore-bar">
-                    {candidatesOnly && (
-                        <>
-                            <span className="ignore-bar-info">
-                                {selectableKeys.length === 0
-                                    ? "Tidak ada kandidat trade test (≤ 5 menit / kalah karena fee)."
-                                    : `${selectableKeys.length} kandidat · centang trade test, lalu abaikan. Tidak ada yang disembunyikan otomatis.`}
-                            </span>
-                            {selectableKeys.length > 0 && (
-                                <button type="button" className="ignore-bar-btn ghost"
-                                        onClick={() => setSelectedKeys(selectedKeys.size === selectableKeys.length ? new Set() : new Set(selectableKeys))}>
-                                    {selectedKeys.size === selectableKeys.length ? "Batal pilih" : "Pilih semua"}
-                                </button>
-                            )}
-                            <button type="button" className="ignore-bar-btn" disabled={ignoreBusy || selectedKeys.size === 0}
-                                    onClick={() => { void applyIgnore([...selectedKeys], true); }}>
-                                {ignoreBusy ? "Memproses…" : `Abaikan yang dipilih (${selectedKeys.size})`}
-                            </button>
-                        </>
-                    )}
-                    {ignoreMsg && (
-                        <span className={`ignore-bar-msg ${ignoreMsg.kind}`} role={ignoreMsg.kind === "err" ? "alert" : "status"}>
-                            {ignoreMsg.text}
-                            <button type="button" aria-label="Tutup pesan" onClick={() => setIgnoreMsg(null)}>×</button>
-                        </span>
-                    )}
-                </div>
-            )}
 
             <div className="stats-row">
                 <div className="sbox">
@@ -491,24 +289,14 @@ function TradingHistoryList() {
                     currentItems.map((t) => {
                         const isExpanded = expandedId === t.id;
                         const netPnl = t.pnl - t.fee;
-                        const journal = journalById[t.journalKey];
-                        const tagDraft = tagDraftById[t.journalKey] || "";
                         // Bar caps out at 100% PnL; lower this for a more sensitive bar.
                         const MAX_PNL_PCT = 100;
 
                         const barW = Math.min((Math.abs(t.pnlPct) / MAX_PNL_PCT) * 100, 100).toFixed(1);
                         const barColor = t.pnl > 0 ? 'var(--green)' : 'var(--red)';
-                        const ignoreKey = keyOf(t);
-                        const tradeIgnored = isIgnored(t);
-                        const reason = candidateReason(t);
 
                         return (
-                            <div className={`trade-wrap ${isExpanded ? 'expanded' : ''} ${tradeIgnored ? 'ignored' : ''} ${candidatesOnly && ignoreKey && !tradeIgnored ? 'selectable' : ''}`} key={t.id}>
-                                {candidatesOnly && ignoreKey && !tradeIgnored && (
-                                    <input type="checkbox" className="ignore-check" checked={selectedKeys.has(ignoreKey)}
-                                           aria-label={`Pilih ${t.coin}/USDT untuk diabaikan`}
-                                           onChange={() => toggleSelected(ignoreKey)} />
-                                )}
+                            <div className={`trade-wrap ${isExpanded ? 'expanded' : ''}`} key={t.id}>
                                 <div className="trade-row" onClick={() => toggleExpand(t)}>
                                     <div className="coin-wrap">
                                         {/* MENJADI INI: */}
@@ -520,8 +308,6 @@ function TradingHistoryList() {
                                         <div className="pair-sub">
                                             <span className={`pill ${t.mtype === 'Cross' ? 'p-cross' : 'p-iso'}`}>{t.mtype}</span>
                                             <span className="pill p-lev">{t.lev}x</span>
-                                            {tradeIgnored && <span className="pill p-ignored">DIABAIKAN</span>}
-                                            {candidatesOnly && reason && !tradeIgnored && <span className="pill p-cand">{reason}</span>}
                                         </div>
                                     </div>
 
@@ -535,18 +321,18 @@ function TradingHistoryList() {
                                         <span className={`pv ${t.pnl > 0 ? 'g' : 'r'}`}>
                                             {t.pnl > 0 ? '+' : '-'}{formatUsd(t.pnl)}
                                         </span>
-                                        <span className={`pp ${t.pnl > 0 ? 'g' : 'r'}`}>
+                                        <span className={`th-pct ${t.pnl > 0 ? 'g' : 'r'}`}>
                                             {t.pnl > 0 ? '+' : '-'}{Math.abs(t.pnlPct).toFixed(2)}%
                                         </span>
                                     </div>
 
                                     <div className="modal-cell">{formatUsd(t.modal, 2)}</div>
 
-                                    <div style={{ textAlign: "right", fontSize: "11px", color: "var(--text3)" }}>
+                                    <div className="dur-cell">
                                         {formatDuration(t.dur)}
                                     </div>
 
-                                    <div style={{ display: "flex", justifyContent: "center", alignItems: "center" }}>
+                                    <div className="share-cell">
                                         <button
                                             type="button"
                                             className="share-trigger-btn"
@@ -561,7 +347,7 @@ function TradingHistoryList() {
                                         </button>
                                     </div>
 
-                                    <div style={{ display: "flex", justifyContent: "center", alignItems: "center" }}>
+                                    <div className="chev-cell">
                                         <span className={`chev ${isExpanded ? 'open' : ''}`}>
                                             {isExpanded ? '▲' : '▼'}
                                         </span>
@@ -569,20 +355,6 @@ function TradingHistoryList() {
                                 </div>
 
                                 <div className={`detail-panel ${isExpanded ? 'show' : ''}`}>
-                                    <div className="ignore-row">
-                                        <span>
-                                            {tradeIgnored
-                                                ? "Trade ini diabaikan — tidak dihitung di win rate, PnL & statistik."
-                                                : "Trade test / salah klik? Abaikan supaya tidak dihitung di statistik (data OKX tetap utuh)."}
-                                        </span>
-                                        <button type="button" className={`ignore-bar-btn ${tradeIgnored ? 'ghost' : ''}`}
-                                                disabled={ignoreBusy || !ignoreKey}
-                                                title={ignoreKey ? undefined : "Trade ini tidak punya ID posisi OKX"}
-                                                onClick={() => { if (ignoreKey) void applyIgnore([ignoreKey], !tradeIgnored); }}>
-                                            {tradeIgnored ? "Batalkan abaikan" : "Abaikan trade ini"}
-                                        </button>
-                                    </div>
-
                                     <div className="entry-exit">
                                         <div className="ee-box">
                                             <div className="ee-lbl">Entry price</div>
@@ -800,94 +572,8 @@ function TradingHistoryList() {
                                         )}
                                     </div>
 
-                                    {/* Trade journal — catatan bebas + tag strategi milik user sendiri,
-                                        beda dari Order History di atas (yang itu data OKX apa adanya).
-                                        Ini yang paling kepake buat belajar dari histori trading: kenapa
-                                        trade ini diambil, setup apa, apa yang mau dievaluasi lain kali. */}
-                                    <div className="journal-wrap">
-                                        <div className="journal-header">
-                                            <span className="journal-title">Trade Journal</span>
-                                            {journal && !journal.loading && (
-                                                <span className={`journal-status ${journal.dirty ? "dirty" : ""}`}>
-                                                    {journal.saving
-                                                        ? "Menyimpan…"
-                                                        : journal.dirty
-                                                            ? "Belum disimpan"
-                                                            : journal.savedAt
-                                                                ? "Tersimpan"
-                                                                : ""}
-                                                </span>
-                                            )}
-                                        </div>
-
-                                        {!journal || journal.loading ? (
-                                            <div className="pe-empty">Memuat journal...</div>
-                                        ) : (
-                                            <>
-                                                <div className="journal-tags">
-                                                    {journal.tags.map(tag => (
-                                                        <span className="journal-tag" key={tag}>
-                                                            {tag}
-                                                            <button
-                                                                type="button"
-                                                                className="journal-tag-remove"
-                                                                onClick={() => removeJournalTag(t.journalKey, tag)}
-                                                                aria-label={`Hapus tag ${tag}`}
-                                                            >
-                                                                ×
-                                                            </button>
-                                                        </span>
-                                                    ))}
-                                                    <input
-                                                        type="text"
-                                                        className="journal-tag-input"
-                                                        placeholder="+ tag"
-                                                        value={tagDraft}
-                                                        onChange={(e) =>
-                                                            setTagDraftById(prev => ({ ...prev, [t.journalKey]: e.target.value }))
-                                                        }
-                                                        onKeyDown={(e) => {
-                                                            if (e.key === "Enter" || e.key === ",") {
-                                                                e.preventDefault();
-                                                                addJournalTag(t.journalKey);
-                                                            }
-                                                        }}
-                                                    />
-                                                </div>
-
-                                                <textarea
-                                                    className="journal-note"
-                                                    placeholder="Kenapa ambil trade ini? Setup apa yang dipakai, apa yang bisa dievaluasi..."
-                                                    value={journal.note}
-                                                    onChange={(e) => setJournalNote(t.journalKey, e.target.value)}
-                                                    rows={3}
-                                                />
-
-                                                {journal.error && (
-                                                    <div className="pe-empty pe-error">⚠ {journal.error}</div>
-                                                )}
-
-                                                <div className="journal-actions">
-                                                    <button
-                                                        type="button"
-                                                        className="journal-save-btn"
-                                                        disabled={!journal.dirty || journal.saving}
-                                                        onClick={() => saveJournal(t.journalKey, t.posId, t.cTime)}
-                                                    >
-                                                        {journal.saving ? "Menyimpan…" : "Simpan"}
-                                                    </button>
-                                                    <a className="journal-open-link" href="#/journal"
-                                                       title="Catatan ini juga muncul di halaman Journal">
-                                                        Buka di Journal →
-                                                    </a>
-                                                </div>
-                                            </>
-                                        )}
-                                    </div>
-
                                     <div className="note-row">
-                                        <span className="note-tag">🏷️ {t.note}</span>
-                                        <span className="note-time">📅 {formatDateTime(t.ts)}</span>
+                                        <span className="note-time">📅 Ditutup {formatDateTime(t.ts)}</span>
                                     </div>
                                 </div>
                             </div>

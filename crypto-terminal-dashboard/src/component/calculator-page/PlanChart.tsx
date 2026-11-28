@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../../services/apiClient";
 import type { CandleDto } from "../../services/types";
-import type { OrderSide } from "../../services/tradingTypes";
+import type { CalcSide } from "../position-calculator/positionCalc";
 
 const BARS = [
     { value: "15m", label: "15m", limit: 96 },
@@ -16,8 +16,8 @@ const REFRESH_MS = 30_000;
 
 interface Props {
     instId: string;
-    side: OrderSide;
-    /** Limit price, or the server's market estimate; null = use the last close. */
+    side: CalcSide;
+    /** Planned entry price; null = use the last close. */
     entry: number | null;
     stopLoss: number | null;
     takeProfit: number | null;
@@ -52,9 +52,9 @@ function useWidth<T extends HTMLElement>() {
 }
 
 /**
- * Price chart of the pair being traded, with the planned entry, stop loss and
+ * Price chart of the pair being planned, with the planned entry, stop loss and
  * take profit drawn on it (risk / reward zones), so the plan is visible before
- * the order is sent. Candles come from GET /api/market/candles.
+ * the order is placed in OKX. Candles come from GET /api/market/candles (OKX).
  */
 export default function PlanChart({ instId, side, entry, stopLoss, takeProfit }: Props) {
     const [bar, setBar] = useState<Bar>("1H");

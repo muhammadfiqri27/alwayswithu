@@ -2,11 +2,9 @@ import type { AppDispatch } from "../store";
 import { wsActions } from "../store/slices/WebSocketSlice";
 import { TOPICS, walletTopics } from "../config/AppConfig";
 import { getWalletIndex } from "./walletState";
-import { connectStomp, getConnectionStatus, onStatusChange, subscribe } from "./stompClient";
+import { connectLive, getConnectionStatus, onStatusChange, subscribe } from "./liveClient";
 import type {
-    AlertDto,
     BalanceDto,
-    CvdDto,
     OrderDto,
     PortfolioSummaryDto,
     PositionDto,
@@ -19,11 +17,12 @@ const EMPTY_TRADING_BALANCE: BalanceDto = {
 };
 
 /**
- * Starts the realtime layer (Worker polling + OKX public WebSocket, see stompClient.ts) and maps
- * incoming topic messages onto Redux actions.
+ * Starts the live-update layer (Worker polling + OKX public WebSocket ticker, see liveClient.ts)
+ * and maps incoming topic messages onto Redux actions.
  *
- * Backwards-compatible name: components still call startOKXPrivateStream(dispatch),
- * but there is no longer any OKX credential or signing in the browser.
+ * Historical name: components still call startOKXPrivateStream(dispatch), but there is no OKX
+ * credential or signing in the browser and no private stream any more — account data is polled
+ * from the Worker, which holds a read-only key.
  */
 
 let unsubscribers: Array<() => void> = [];
@@ -48,7 +47,7 @@ export const startOKXPrivateStream = (dispatch: AppDispatch): void => {
     if (unsubscribers.length > 0) return; // already streaming
 
     stopStatus = onStatusChange((s) => dispatch(wsActions.setStatus(s)));
-    connectStomp();
+    connectLive();
     // The socket is shared and survives wallet switches: when it is already
     // connected no status event fires again, so publish the real state now
     // (otherwise the badge stays on CONNECTING forever after a switch).
@@ -79,8 +78,6 @@ export const startOKXPrivateStream = (dispatch: AppDispatch): void => {
             const t = p as TickerDto;
             dispatch(wsActions.updateBtcTicker(formatPrice(t.last, t.changePercent)));
         }),
-        subscribe(TOPICS.cvd, (p) => dispatch(wsActions.updateCvd(p as CvdDto))),
-        subscribe(wt.alerts, (p) => dispatch(wsActions.receiveAlert(p as AlertDto))),
     ];
 };
 
@@ -91,6 +88,6 @@ export const stopOKXPrivateStream = (): void => {
         stopStatus();
         stopStatus = null;
     }
-    // The shared socket is kept alive for hooks (ticker/CVD). Only our topic
+    // The shared socket is kept alive for the BTC ticker hook. Only our topic
     // handlers are removed here.
 };

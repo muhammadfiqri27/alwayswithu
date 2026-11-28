@@ -7,10 +7,4 @@ export default defineConfig({
   // (set VITE_BASE_PATH=/alwayswithu/ in CI). Locally it stays "/".
   base: process.env.VITE_BASE_PATH || '/',
   plugins: [react()],
-  // sockjs-client (used by the STOMP realtime client) assumes a Node-like
-  // `global` object. Vite doesn't polyfill Node globals by default, so map it
-  // to `globalThis` for the browser build.
-  define: {
-    global: 'globalThis',
-  },
 })

@@ -1,4 +1,4 @@
-/** Fixed identity color per wallet slot (theme tokens, so dark/light both work). Shared by the switcher and the Overall popup. */
+/** Fixed identity color per wallet slot (theme tokens, so dark/light both work). Used by the wallet switcher. */
 export const SLOT_COLORS = [
     { bg: "var(--green-dim)", fg: "var(--green)" },
     { bg: "var(--blue-dim)", fg: "var(--blue)" },

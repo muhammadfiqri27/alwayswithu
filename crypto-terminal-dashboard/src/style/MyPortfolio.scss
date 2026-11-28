@@ -175,3 +175,91 @@
         }
     }
 }
+
+// Section tabs (Ringkasan / Posisi / Riwayat) — phone/tablet only.
+.section-tabs {
+    display: none;
+}
+
+// PHONE / TABLET (≤ 900px): one column at a time instead of three fixed
+// columns. The page scrolls normally (no inner scroll areas), and the tab bar
+// sticks to the top so switching section is always one tap away.
+@media (max-width: 900px) {
+    .dashboard {
+        display: block;
+        height: auto;
+        overflow: visible;
+    }
+
+    .section-tabs {
+        display: flex;
+        gap: 4px;
+        padding: 6px 10px;
+        position: sticky;
+        top: 0;
+        z-index: 90;
+        background: var(--bg1);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .section-tab {
+        flex: 1;
+        min-height: 36px; // comfortable touch target
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--bg2);
+        color: var(--text2);
+        font-family: var(--font-display);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+
+        &.active {
+            background: var(--purple-dim);
+            border-color: var(--purple);
+            color: var(--purple);
+        }
+
+        &:focus-visible { outline: none; box-shadow: var(--ring); }
+    }
+
+    .col,
+    .col-right {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+        border-right: none;
+    }
+
+    .col-left,
+    .col-right {
+        padding: 10px;
+    }
+
+    // Only the selected section is shown (all stay mounted).
+    .dashboard[data-section="overview"] > .col:not(.col-left),
+    .dashboard[data-section="positions"] > .col:not(.col-right),
+    .dashboard[data-section="history"] > .col:not(.col-center) {
+        display: none;
+    }
+}
+
+// Terminal → Calculator tab shortcut.
+.tp-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--text1);
+    font-size: 11px;
+    margin-bottom: 12px;
+
+    b { font-family: var(--font-display); font-size: 12px; }
+    span { color: var(--text3); font-size: 10px; }
+    &:hover { border-color: var(--purple); }
+    &:focus-visible { outline: none; box-shadow: var(--ring); }
+}

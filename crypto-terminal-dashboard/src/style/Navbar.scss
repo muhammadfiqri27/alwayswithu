@@ -152,6 +152,20 @@
         &:focus-visible { outline: none; box-shadow: var(--ring); }
     }
 
+    .header-center {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-left: 16px;
+    }
+
+    .nav-clock {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-left: auto;
+    }
+
     .nav-icons {
         display: flex;
         align-items: center;
@@ -225,6 +239,84 @@
         white-space: nowrap;
     }
 }
+// RESPONSIVE — the single 46px row needs ~1040px, so it degrades in steps.
+//
+// ≤ 1100px  drop the decorative bits (clock, avatar, "BALANCE" label) and hang
+//           the BTC / wallet popovers from the bar's bottom edge, pinned to the
+//           viewport side, instead of from their buttons (which sit too far
+//           right for a 380–440px popover to fit).
+// ≤ 900px   wrap into rows and stop being sticky (a 2–3 row bar would eat too
+//           much of a phone screen; the Terminal's section tabs are the sticky
+//           element there).
+// ≤ 560px   brand text goes (page tabs say it already) and the pair search
+//           gets its own row:
+//             row 1: mark · page tabs · theme/logout
+//             row 2: BTC price · wallet · balance
+//             row 3: pair search
+// ≤ 520px   popovers become sheets pinned to the top of the viewport.
+@media (max-width: 1100px) {
+    .navbar {
+        .nav-clock, .avatar { display: none; }
+        .nav-bal .label { display: none; }
+
+        .price-chip-wrap,
+        .wallet-switcher-container { position: static; }
+        .pp { left: 10px; }
+        .wallet-switcher-container .popup { top: calc(100% + 8px); left: auto; right: 10px; max-width: calc(100vw - 20px); }
+    }
+}
+
+@media (max-width: 900px) {
+    .navbar {
+        flex-wrap: wrap;
+        height: auto;
+        min-height: 46px;
+        padding: 8px 10px;
+        gap: 8px;
+        position: relative;
+
+        .nav-tabs { order: 1; }
+        .nav-tab { padding: 7px 12px; }
+
+        .pair-search { order: 2; flex: 1 1 140px; max-width: none; }
+        .nav-search { padding: 8px; font-size: 12px; }
+
+        .nav-icons { order: 3; margin-left: auto; }
+        .nav-icon { width: 32px; height: 32px; }
+
+        .header-center { order: 4; margin-left: 0; gap: 6px; min-width: 0; }
+        .nav-bal { order: 5; }
+    }
+}
+
+@media (max-width: 560px) {
+    .navbar {
+        .logo {
+            font-size: 0;
+            gap: 0;
+            &::before { width: 12px; height: 12px; }
+        }
+
+        .pair-search { order: 6; flex-basis: 100%; }
+    }
+}
+
+@media (max-width: 520px) {
+    .navbar {
+        .pp,
+        .wallet-switcher-container .popup {
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            width: auto;
+            max-width: none;
+            max-height: calc(100vh - 24px);
+            overflow-y: auto;
+        }
+    }
+}
+
 // ANIMATION LIFECYCLE (Berdiri sendiri di root SCSS aman)
 @keyframes pulse {
     0%, 100% {

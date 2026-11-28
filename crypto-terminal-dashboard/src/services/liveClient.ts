@@ -2,17 +2,16 @@ import { APP_CONFIG } from "../config/AppConfig";
 import { apiFetch } from "./http";
 
 /**
- * Realtime layer. Same API as the old STOMP client (connectStomp / subscribe /
- * onStatusChange / getConnectionStatus / disconnectStomp), so no component had to change,
- * but there is no backend socket any more:
+ * Live-update layer (connectLive / subscribe / onStatusChange / getConnectionStatus /
+ * disconnectLive). There is no backend socket: topic names are kept as plain keys so
+ * components subscribe the same way they always did, but the data comes from:
  *
  *  - Account topics (`/topic/w{n}/positions|orders|balance|portfolio`) are POLLED from the
  *    Worker (`GET /api/live?walletIndex=n`, one request feeds all four topics) every
  *    POLL_MS while the tab is visible. Polling pauses when the tab is hidden and backs off
  *    after errors.
- *  - Market topics (`/topic/ticker`, `/topic/cvd`) come straight from OKX's PUBLIC WebSocket
- *    (no key involved), exactly like the old backend did for the browser.
- *  - `/topic/w{n}/alerts` (liquidation alerts) needs server-side state and is not served yet.
+ *  - The market topic (`/topic/ticker`) comes straight from OKX's PUBLIC WebSocket
+ *    (no key involved).
  */
 
 type Handler = (payload: unknown) => void;
@@ -55,13 +54,13 @@ function emit(topic: string, payload: unknown) {
 
 // ---- account data: polling ----------------------------------------------------
 
-const WALLET_TOPIC = /^\/topic\/w(\d+)\/(positions|orders|balance|portfolio|alerts)$/;
+const WALLET_TOPIC = /^\/topic\/w(\d+)\/(positions|orders|balance|portfolio)$/;
 
 function subscribedWallets(): number[] {
     const out = new Set<number>();
     for (const topic of handlers.keys()) {
         const m = WALLET_TOPIC.exec(topic);
-        if (m && m[2] !== "alerts") out.add(Number(m[1]));
+        if (m) out.add(Number(m[1]));
     }
     return [...out];
 }
@@ -129,12 +128,10 @@ function onVisibility() {
 let ws: WebSocket | null = null;
 let wsOpen = false;
 let wsRetry: ReturnType<typeof setTimeout> | null = null;
-let cvd = 0;
 
 function connectMarket() {
     if (!active || ws) return;
-    const wantsMarket = handlers.has("/topic/ticker") || handlers.has("/topic/cvd");
-    if (!wantsMarket) return;
+    if (!handlers.has("/topic/ticker")) return;
     try {
         ws = new WebSocket(OKX_PUBLIC_WS);
     } catch {
@@ -144,10 +141,7 @@ function connectMarket() {
     const sock = ws;
     sock.onopen = () => {
         wsOpen = true;
-        sock.send(JSON.stringify({ op: "subscribe", args: [
-            { channel: "tickers", instId: MARKET_INST },
-            { channel: "trades", instId: MARKET_INST },
-        ] }));
+        sock.send(JSON.stringify({ op: "subscribe", args: [{ channel: "tickers", instId: MARKET_INST }] }));
         refreshStatus();
     };
     sock.onmessage = (ev) => {
@@ -175,21 +169,6 @@ function connectMarket() {
                 volCcy24h: t.volCcy24h,
                 ts: t.ts,
             });
-        } else if (ch === "trades") {
-            let delta = 0;
-            for (const tr of data) {
-                const sz = Number(tr.sz);
-                const px = Number(tr.px);
-                if (!tr.side || !(sz > 0)) continue;
-                // Swap size is in contracts → convert to base coin like the old backend did.
-                const vol = MARKET_INST.endsWith("-SWAP") ? (px > 0 ? sz / px : 0) : sz;
-                if (!(vol > 0)) continue;
-                delta += tr.side === "buy" ? vol : -vol;
-            }
-            if (delta !== 0) {
-                cvd += delta;
-                emit("/topic/cvd", { instId: msg.arg?.instId, cvd, delta, ts: String(Date.now()) });
-            }
         }
     };
     const closed = () => {
@@ -226,7 +205,7 @@ function refreshStatus() {
         return;
     }
     const wantsAccount = subscribedWallets().length > 0;
-    const wantsMarket = handlers.has("/topic/ticker") || handlers.has("/topic/cvd");
+    const wantsMarket = handlers.has("/topic/ticker");
     if (wantsAccount) {
         if (pollOk) setStatus("CONNECTED");
         else setStatus(pollFails > 0 ? "ERROR" : "CONNECTING");
@@ -238,7 +217,7 @@ function refreshStatus() {
 // ---- public API (same shape as the old STOMP client) --------------------------
 
 /** Activate the realtime layer (idempotent). */
-export function connectStomp(): void {
+export function connectLive(): void {
     if (active) return;
     active = true;
     setStatus("CONNECTING");
@@ -250,14 +229,14 @@ export function connectStomp(): void {
 
 /** Subscribe a handler to a topic. Returns an unsubscribe function. */
 export function subscribe(topic: string, handler: Handler): () => void {
-    connectStomp();
+    connectLive();
     let set = handlers.get(topic);
     if (!set) {
         set = new Set();
         handlers.set(topic, set);
     }
     set.add(handler);
-    if (topic === "/topic/ticker" || topic === "/topic/cvd") connectMarket();
+    if (topic === "/topic/ticker") connectMarket();
     if (WALLET_TOPIC.test(topic)) void pollOnce(); // fresh data right away (e.g. after a wallet switch)
     refreshStatus();
 
@@ -270,7 +249,7 @@ export function subscribe(topic: string, handler: Handler): () => void {
 }
 
 /** Tear down everything (e.g. on logout). */
-export function disconnectStomp(): void {
+export function disconnectLive(): void {
     active = false;
     document.removeEventListener("visibilitychange", onVisibility);
     if (pollTimer) clearTimeout(pollTimer);

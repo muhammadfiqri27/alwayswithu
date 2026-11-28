@@ -1,73 +1,132 @@
-# React + TypeScript + Vite
+# Crypto Terminal Dashboard (OKX, read-only)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Dashboard web statis (React + TypeScript + Vite) untuk memantau akun OKX dari laptop atau HP.
+Tidak ada backend sendiri dan tidak ada database: semua data datang dari Cloudflare Worker
+(`telegram-calculator-bot`) yang menandatangani request ke OKX memakai API key **read-only**.
+Order tidak bisa dibuat, diubah, atau dibatalkan dari dashboard ini.
 
-Currently, two official plugins are available:
+## Yang ditampilkan
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Semua angka berasal dari OKX (lewat Worker), kecuali Macro Calendar yang berasal dari kalender ekonomi bot.
 
-## React Compiler
+| Halaman | Isi |
+| --- | --- |
+| **Terminal → Ringkasan** | Portfolio overview (equity, unrealized/realized PnL, ROI, margin), Goal progress, Realized PnL curve, PnL calendar, Trading statistics |
+| **Terminal → Posisi** | Account risk (margin utilization, jarak ke likuidasi), Open positions, Active orders, Recent activity, Macro calendar |
+| **Terminal → Riwayat** | Trading history (filter Profit/Loss/Long/Short, detail per trade, share card) |
+| **Kalkulator** | Hitung size/margin/SL/TP dari modal & risiko, dengan saldo dan harga live; chart rencana entry/SL/TP + R:R; salin ringkasan |
+| **Navbar** | Harga BTC live, wallet switcher (multi sub-akun), saldo, pencarian/filter pair, tema gelap/terang |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Catatan data:
 
-## Expanding the ESLint configuration
+- OKX hanya mengembalikan maksimal ±100 posisi tertutup terakhir. Statistik, kalender, dan kurva PnL dihitung dari data itu.
+- **Realized PnL curve bukan equity akun.** Kurva = akumulasi PnL posisi yang sudah tutup. Deposit, withdraw, dan unrealized PnL tidak ikut karena OKX tidak menyediakan riwayat equity.
+- Data akun di-poll tiap 5 detik (berhenti saat tab disembunyikan). Harga BTC memakai WebSocket publik OKX (tanpa key).
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Yang sengaja dihapus
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Fitur ini dulu bergantung pada backend + database `porto-tracker`, jadi tidak ada di versi web ini:
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+- Journal dan catatan per trade, Plan vs Actual, exclude/ignore trade
+- Equity history harian (butuh snapshot di database)
+- Notifikasi in-app, alert harga, alert rule, checklist trading
+- Order ticket, tombol tutup posisi / batalkan order (order placement dinonaktifkan di Worker, balasan 403)
+- Kartu CVD dan Funding Rate (butuh stream backend), mode data dummy
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Jurnal dan notifikasi trade tetap tersedia lewat bot Telegram (lihat `DASHBOARD.md` di repo bot).
+
+## Arsitektur
+
+```
+Browser (GitHub Pages)
+  ├─ HTTPS + Bearer token ─▶ Cloudflare Worker  /api/*  ── HMAC, key read-only ─▶ OKX REST
+  └─ WebSocket publik ─────▶ OKX (hanya harga ticker, tanpa key)
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+- Browser hanya tahu URL Worker. Tidak ada kunci OKX di bundle.
+- Login: username + password → token bertanda tangan HMAC (berlaku 7 hari, stateless).
+- Kode: `src/services` (klien API + polling), `src/store` (Redux), `src/component/*` (UI), `src/style` (SCSS).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Prasyarat
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Node.js 22+ dan npm
+- Worker sudah ter-deploy dengan secret login dan key OKX read-only (langkah lengkap di `DASHBOARD.md` repo bot)
+- Repo GitHub dengan **Settings → Pages → Source: GitHub Actions**
+
+## Menjalankan lokal
+
+```bash
+cp .env.example .env        # isi VITE_API_BASE_URL (default: Worker lokal)
+npm ci
+npm run dev
+```
+
+Untuk Worker lokal, jalankan `npx wrangler dev` di repo bot. Secret lokal ditaruh di `.dev.vars` (sudah di-gitignore di repo bot, jangan pernah di-commit).
+
+| Variabel build | Fungsi | Default |
+| --- | --- | --- |
+| `VITE_API_BASE_URL` | URL Worker | `http://127.0.0.1:8787` |
+| `VITE_DEFAULT_WALLET_INDEX` | Wallet awal | `0` |
+| `VITE_DEFAULT_INST_ID` | Instrumen pasar default (chip harga BTC, popover, candle) | `BTC-USDT-SWAP` |
+| `VITE_BASE_PATH` | Prefix path untuk Pages (`/<repo>/`) | `/` |
+
+Semua variabel `VITE_*` ikut masuk bundle yang publik. **Jangan isi secret di sini.**
+
+## Deploy ke GitHub Pages
+
+Workflow `.github/workflows/pages.yml` (di root repo) build dan publish otomatis setiap push ke `main` yang menyentuh `crypto-terminal-dashboard/**`.
+
+1. Settings → Pages → Source: **GitHub Actions** (sekali saja).
+2. Pastikan `DASH_ALLOWED_ORIGINS` di Worker berisi origin Pages, mis. `https://<user>.github.io` (origin saja, tanpa path).
+3. Opsional: repository variable `WORKER_URL` untuk mengganti URL Worker default di workflow.
+4. Push ke `main`, lalu cek tab Actions. Alamat: `https://<user>.github.io/<repo>/`.
+
+Routing memakai hash (`#/calc`), jadi tidak perlu rewrite/404 fallback di Pages. Tautan lama `#/trade` membuka Kalkulator.
+
+## Tampilan HP dan tablet
+
+- ≥ 901px: tiga kolom (ringkasan, riwayat, posisi).
+- ≤ 900px: satu kolom dengan tab **Ringkasan / Posisi / Riwayat** yang menempel di atas saat scroll. Semua tab tetap termuat, jadi polling dan baris yang sedang dibuka tidak hilang saat pindah tab.
+- Navbar menyempit bertahap (≤ 1100, ≤ 900, ≤ 560px) dan popup BTC/wallet dipaku ke tepi layar agar tidak keluar dari layar.
+
+## Pertimbangan keamanan
+
+- **Tidak ada secret di klien.** Bundle hanya berisi URL Worker. Jangan commit `.env`, `.dev.vars`, screenshot yang menampilkan saldo, atau data jurnal ke repo publik.
+- **API key OKX wajib read-only** (tanpa izin Trade dan Withdraw). Allowlist IP di OKX tidak praktis karena Worker keluar dari IP Cloudflare yang berubah-ubah, jadi izin Read-only itulah pengamannya. Isi key lewat `npx wrangler secret put`, bukan lewat file atau chat.
+- **Token disimpan di `localStorage`** supaya HP tetap login sampai kedaluwarsa. Konsekuensinya, XSS bisa mencuri token. Mitigasi yang ada: tidak ada sink HTML mentah (`innerHTML`, `dangerouslySetInnerHTML`, `eval`), React meng-escape output, `npm audit` bersih, dan sesi bisa dicabut semua sekaligus dengan mengganti `DASH_TOKEN_SECRET`. Token itu hanya memberi akses baca.
+- **Brute-force login dibatasi** di Worker (5 gagal per IP, lalu terkunci 15 menit). Pakai password acak ≥ 16 karakter.
+- **CORS dikunci** ke `DASH_ALLOWED_ORIGINS`. CORS bukan autentikasi; token tetap wajib di setiap request.
+- **Halaman Pages itu publik** (siapa pun bisa membuka UI-nya), tetapi data akun hanya bisa diambil setelah login.
+- **Permintaan ke pihak ketiga dari browser:** Google Fonts, ikon koin (jsDelivr, CoinCap, CryptoIcons, pencarian CoinGecko), dan `wsrv.nl` untuk share card. Yang terkirim hanya simbol koin dan IP browser, tidak ada data akun.
+- **Batasan yang diketahui:** GitHub Pages tidak bisa mengirim header keamanan (CSP, `frame-ancestors`). Bila perlu, tambahkan `<meta http-equiv="Content-Security-Policy">` di `index.html` setelah menguji ikon koin dan share card.
+- **Share card** punya opsi sembunyikan nominal. Cek dulu sebelum membagikan gambarnya.
+
+## Operasional
+
+| Tugas | Langkah |
+| --- | --- |
+| Ganti password dashboard | `npx wrangler secret put DASH_PASSWORD` (di repo bot) |
+| Cabut semua sesi / token | Ganti `DASH_TOKEN_SECRET` dengan string acak ≥ 32 karakter; semua orang harus login ulang |
+| Rotasi key OKX | Buat key read-only baru → `wrangler secret put OKX_API_KEY` / `OKX_API_SECRET` / `OKX_API_PASSPHRASE` → hapus key lama di OKX |
+| Tambah sub-akun | Isi slot 1–4: `OKX_API_KEY_n`, `OKX_API_SECRET_n`, `OKX_API_PASSPHRASE_n` (label opsional: `OKX_WALLET_LABELS`) |
+| Ganti URL Worker | Set repository variable `WORKER_URL`, lalu jalankan ulang workflow |
+
+## Troubleshooting
+
+| Gejala | Penyebab umum |
+| --- | --- |
+| Login gagal "Failed to fetch" | Origin Pages belum ada di `DASH_ALLOWED_ORIGINS`, atau URL Worker salah |
+| Tiba-tiba kembali ke halaman login | Token kedaluwarsa (7 hari) atau `DASH_TOKEN_SECRET` diganti |
+| "Terlalu banyak percobaan gagal" | Terkunci 15 menit setelah 5 kali salah password |
+| Wallet "error" / data kosong | OKX menolak key: key/secret/passphrase salah, izin kurang, atau key dibatasi IP (Worker tidak punya IP tetap) |
+| Halaman Pages kosong / 404 | Pages Source belum "GitHub Actions", atau `VITE_BASE_PATH` tidak sama dengan nama repo |
+| Angka kurva tidak sama dengan saldo | Kurva adalah akumulasi realized PnL, bukan equity (lihat catatan data) |
+
+## Perintah
+
+```bash
+npm run dev       # server dev
+npm run build     # type-check + build produksi ke dist/
+npm run preview   # sajikan dist/ secara lokal
+npm run lint      # ESLint (ada beberapa temuan lama no-explicit-any)
 ```

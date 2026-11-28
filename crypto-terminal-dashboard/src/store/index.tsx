@@ -3,7 +3,6 @@ import wsReducer from './slices/WebSocketSlice';
 import goalReducer from './slices/GoalSlice';
 import walletReducer from './slices/WalletSlice';
 import pairFilterReducer from './slices/PairFilterSlice';
-import excludedReducer from './slices/ExcludedTradesSlice';
 
 export const store = configureStore({
     reducer: {
@@ -11,7 +10,6 @@ export const store = configureStore({
         goal: goalReducer,
         wallet: walletReducer,
         pairFilter: pairFilterReducer,
-        excluded: excludedReducer
     }
 });
 

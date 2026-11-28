@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 
 /**
- * Minimal hash-based router (no extra dependency): "#/journal" -> "journal",
- * "#/trade" -> "trade", anything else -> "terminal". Hash routing also works when the built app is
- * served as static files without server-side rewrites.
+ * Minimal hash-based router (no extra dependency): "#/calc" -> "calc" (the position calculator),
+ * anything else -> "terminal". The old "#/trade" link still opens the calculator. Hash routing
+ * also works when the built app is served as static files (GitHub Pages) without rewrites.
  */
-export type AppRoute = "terminal" | "trade" | "journal";
+export type AppRoute = "terminal" | "calc";
 
 function parse(hash: string): AppRoute {
     const first = hash.replace(/^#\/?/, "").split(/[/?]/)[0];
-    return first === "journal" || first === "trade" ? first : "terminal";
+    return first === "calc" || first === "trade" ? "calc" : "terminal";
 }
 
 export function useHashRoute(): AppRoute {

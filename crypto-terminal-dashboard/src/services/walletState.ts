@@ -2,7 +2,7 @@ import { APP_CONFIG } from "../config/AppConfig";
 
 /**
  * The wallet (OKX sub-account) the whole UI is looking at. Kept outside React
- * so plain API helpers (apiClient, journalApi, tradingApi) can read it as
+ * so plain API helpers (apiClient and friends) can read it as
  * their default walletIndex. The Redux wallet slice mirrors it for rendering.
  *
  * The choice is remembered per browser (a convenience only — the backend

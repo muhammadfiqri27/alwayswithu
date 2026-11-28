@@ -1,4 +1,4 @@
-// POSITION CALCULATOR dialog (Trade tab) — theme tokens from index.css; buttons reuse .tp-btn from TradePanel.scss.
+// POSITION CALCULATOR panel (Calculator tab) — theme tokens from index.css, .card chrome from MyPortfolio.scss.
 
 .pc-row { display: flex; gap: 6px; }
 .pc-row .grow { flex: 1; min-width: 0; }
@@ -152,83 +152,25 @@
     .hl { border: 1px solid var(--purple); background: var(--purple-dim); dd { color: var(--text1); } }
 }
 
-.pc-limits {
-    list-style: none;
-    font-size: 9.5px;
-    line-height: 1.4;
-    color: var(--text1);
-    background: var(--gold-dim);
-    border: 1px solid var(--gold);
-    border-radius: var(--radius-sm);
-    padding: 6px 8px;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-}
-
-// ---- dialog -------------------------------------------------------------
-
-.pcm-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.55);
-    display: grid;
-    place-items: center;
-    padding: 16px;
-    z-index: 260;
-}
+// ---- panel --------------------------------------------------------------
 
 .pcm {
-    width: min(680px, 100%);
-    max-height: calc(100vh - 32px);
-    overflow-y: auto;
-    background: var(--bg1);
-    border: 1px solid var(--border2);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-lg);
     display: flex;
     flex-direction: column;
+    gap: 10px;
 
+    .card-header { margin-bottom: 0; }
     .pos { color: var(--green); }
     .neg { color: var(--red); }
 }
 
-.pcm-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    padding: 14px 16px 10px;
-    border-bottom: 1px solid var(--border);
-
-    h2 { font-family: var(--font-display); font-size: 14px; font-weight: 700; }
-    p { font-size: 10px; color: var(--text3); margin-top: 2px; }
-}
-
-.pcm-close {
-    background: none;
-    border: none;
-    color: var(--text3);
-    font-size: 14px;
-    cursor: pointer;
-    padding: 2px 4px;
-    border-radius: 3px;
-
-    &:hover { color: var(--text1); }
-    &:focus-visible { outline: none; box-shadow: var(--ring); }
-}
-
-.pcm-body {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    padding: 14px 16px;
-
-    @media (max-width: 620px) { grid-template-columns: 1fr; }
-}
+.pcm-sub { font-size: 10px; line-height: 1.5; color: var(--text3); margin: 0; }
 
 .pcm-inputs, .pcm-result { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 
-.pcm-result .pc-grid dd { font-size: 14px; }
+.pc-error { font-size: 9px; color: var(--red); }
+
+.pc-chip:disabled { opacity: 0.6; cursor: wait; }
 
 .pcm-lines {
     display: flex;
@@ -255,8 +197,9 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
     gap: 10px;
-    padding: 10px 16px 14px;
+    padding-top: 10px;
     border-top: 1px solid var(--border);
 }
 
@@ -282,3 +225,27 @@
 }
 
 .pcm-actions { display: flex; gap: 6px; }
+
+.pcm-btn {
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 11px;
+    padding: 8px 14px;
+    cursor: pointer;
+    color: #fff;
+
+    &.long { background: var(--green); }
+    &.short { background: var(--red); }
+    &.ghost { background: transparent; color: var(--text2); border: 1px solid var(--border2); }
+    &:disabled { opacity: 0.45; cursor: not-allowed; }
+    &:focus-visible { outline: none; box-shadow: var(--ring); }
+}
+
+// iOS Safari zooms into inputs whose font-size is below 16px; keep them readable on phones.
+@media (max-width: 900px) {
+    .pc-field input, .pcm-kurs input { font-size: 16px; }
+    .pc-seg button, .pc-presets button, .pc-chip { padding: 6px 9px; font-size: 11px; }
+    .pc-side button { padding: 10px; }
+}

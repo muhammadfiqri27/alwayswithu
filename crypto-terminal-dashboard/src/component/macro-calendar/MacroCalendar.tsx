@@ -14,7 +14,7 @@ const FINNHUB_SETUP_URL = "https://finnhub.io/register";
  * drops everything below HIGH impact, so this widget doesn't do any of its
  * own filtering — it just renders what it's given, sorted chronologically.
  *
- * Not wallet-scoped and not pushed over STOMP — this is public market data
+ * Not wallet-scoped and not part of the live poll — this is public market data
  * that barely changes within an hour (the backend refreshes its own cache on
  * a schedule), so a single fetch on mount is enough; reload the page for a
  * fresh pull.

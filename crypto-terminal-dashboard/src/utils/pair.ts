@@ -23,7 +23,7 @@ export function toPair(raw: string | null | undefined): string | null {
     return base && quote && base.length <= 20 && quote.length <= 10 ? `${base}-${quote}` : null;
 }
 
-/** True when an OKX instId / journal symbol belongs to the canonical pair. */
+/** True when an OKX instId / symbol belongs to the canonical pair. */
 export function matchesPair(instIdOrSymbol: string | null | undefined, pair: string | null): boolean {
     if (!pair) return true;
     return toPair(instIdOrSymbol) === pair;

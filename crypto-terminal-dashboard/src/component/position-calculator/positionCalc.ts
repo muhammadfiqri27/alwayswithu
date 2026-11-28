@@ -134,7 +134,7 @@ export function calcPosition(i: CalcInput): CalcOutcome {
     };
 }
 
-/** "65000", "65000.5" or "65000,5" -> number; "" -> NaN. Comma is a decimal mark, as in the order ticket. */
+/** "65000", "65000.5" or "65000,5" -> number; "" -> NaN. Comma is a decimal mark, as in the OKX order form. */
 export function parseInput(v: string): number {
     const t = v.trim().replace(/\s/g, "");
     if (t === "") return NaN;
@@ -142,7 +142,7 @@ export function parseInput(v: string): number {
     return Number.isFinite(n) ? n : NaN;
 }
 
-/** Price as a plain string for the order ticket, with precision that fits its magnitude. */
+/** Price as a plain string for the OKX order form, with precision that fits its magnitude. */
 export function priceString(n: number): string {
     const a = Math.abs(n);
     const digits = a >= 1000 ? 1 : a >= 100 ? 2 : a >= 1 ? 4 : 6;

@@ -1,4 +1,4 @@
-// Navbar BTC price chip + its popover (details & price alerts).
+// Navbar BTC price chip + its popover (24h details & funding).
 
 .price-chip-wrap { position: relative; }
 
@@ -64,7 +64,6 @@
 }
 
 .pp-muted { color: var(--text3); font-size: 10px; b { color: var(--text1); } }
-.pp-warn { color: var(--gold); font-size: 10px; }
 
 .pp-head {
     display: flex;
@@ -215,8 +214,6 @@
     color: var(--text1);
 }
 
-.pp-form .pp-error { margin: 0; }
-
 .pp-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 14px 16px 16px; }
 
 .pp-btn {
@@ -241,118 +238,5 @@
     &.big { min-height: 42px; font-size: 12px; }
 }
 
-// ---- alert view ----------------------------------------------------------------
-
-.pp-form { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
-.pp-label { font-size: 10px; color: var(--text2); }
-
-.pp-dir {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px;
-
-    button {
-        min-height: 40px;
-        border-radius: 8px;
-        border: 1px solid var(--border2);
-        background: var(--bg1);
-        color: var(--text2);
-        font-family: inherit;
-        font-size: 11px;
-        font-weight: 700;
-        cursor: pointer;
-
-        &:focus-visible { outline: none; box-shadow: var(--ring); }
-        &.up.on { border-color: var(--green); background: var(--green-dim); color: var(--green); }
-        &.down.on { border-color: var(--red); background: var(--red-dim); color: var(--red); }
-    }
-}
-
-.pp-field {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    font-size: 10px;
-    color: var(--text2);
-
-    input {
-        font-family: inherit;
-        font-size: 16px;
-        font-weight: 700;
-        padding: 10px 12px;
-        border-radius: 8px;
-        border: 1px solid var(--border2);
-        background: var(--bg1);
-        color: var(--text1);
-        font-variant-numeric: tabular-nums;
-
-        &:focus { outline: none; border-color: var(--purple); box-shadow: var(--ring); }
-    }
-}
-
-.pp-quick {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-
-    button {
-        font-family: inherit;
-        font-size: 10px;
-        font-weight: 600;
-        padding: 6px 10px;
-        border-radius: 999px;
-        border: 1px solid var(--border2);
-        background: var(--bg1);
-        color: var(--text1);
-        cursor: pointer;
-
-        &:hover:not(:disabled) { border-color: var(--text3); }
-        &:disabled { opacity: 0.5; }
-        &:focus-visible { outline: none; box-shadow: var(--ring); }
-    }
-}
-
-.pp-check {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 10px;
-    color: var(--text2);
-    cursor: pointer;
-
-    input { accent-color: var(--purple); width: 14px; height: 14px; }
-}
-
-.pp-list { border-top: 1px solid var(--border); padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; }
-.pp-list-head { display: flex; align-items: baseline; gap: 6px; font-size: 11px; }
-.pp-empty { padding: 4px 0; }
-
-.pp-alert {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 6px 6px 6px 10px;
-    border-radius: 8px;
-    background: var(--bg1);
-    border: 1px solid var(--border);
-
-    &.done { opacity: 0.6; }
-    .pp-icon-btn { margin-left: auto; }
-}
-
-.pp-alert-dir {
-    font-size: 10px;
-    font-weight: 700;
-    padding: 2px 6px;
-    border-radius: 4px;
-
-    &.up { background: var(--green-dim); color: var(--green); }
-    &.down { background: var(--red-dim); color: var(--red); }
-}
-
-.pp-alert-price { font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.pp-foot { font-size: 9px; color: var(--text3); line-height: 1.5; }
-
-@media (max-width: 520px) {
-    .pp { position: fixed; top: 56px; left: 12px; right: 12px; width: auto; }
-}
+// (Small-screen placement of .pp lives in Navbar.scss — it depends on how the
+// navbar wraps.)

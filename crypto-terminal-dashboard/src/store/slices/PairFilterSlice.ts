@@ -3,8 +3,7 @@ import { toPair } from "../../utils/pair";
 
 /**
  * Global pair filter set from the navbar search. Open positions, active
- * orders, trading history and the Journal page read it; the order panel
- * switches to it when the pair is tradable. Kept out of WebSocketSlice so a
+ * orders and trading history read it. Kept out of WebSocketSlice so a
  * wallet switch (which resets account data) keeps the filter.
  */
 interface PairFilterState {

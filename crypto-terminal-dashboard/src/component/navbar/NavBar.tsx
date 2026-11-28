@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { type RootState } from '../../store';
 import WalletSwitcher from "../wallet-switcher/WalletSwitcher";
-import NotificationBell from "../notification-bell/NotificationBell";
 import ThemeToggle from "../theme-toggle/ThemeToggle";
 import { routeHref, useHashRoute } from "../../hooks/useHashRoute";
 import { useAuth } from "../auth/authContext";
@@ -38,42 +37,30 @@ function Navbar() {
                 <div className="nav-tabs" role="tablist" aria-label="Halaman">
                     <a href={routeHref("terminal")} role="tab" aria-selected={route === "terminal"}
                        className={`nav-tab ${route === "terminal" ? "active" : ""}`}>Terminal</a>
-                    <a href={routeHref("trade")} role="tab" aria-selected={route === "trade"}
-                       className={`nav-tab ${route === "trade" ? "active" : ""}`}>Trade</a>
-                    <a href={routeHref("journal")} role="tab" aria-selected={route === "journal"}
-                       className={`nav-tab ${route === "journal" ? "active" : ""}`}>Journal</a>
+                    <a href={routeHref("calc")} role="tab" aria-selected={route === "calc"}
+                       className={`nav-tab ${route === "calc" ? "active" : ""}`}>Kalkulator</a>
                 </div>
                 <PairSearch />
 
-                <div className="header-center" style={{ display: "flex", alignItems: "center", gap: "12px", marginLeft: "16px" }}>
+                <div className="header-center">
                     <BtcPriceChip />
 
                     <WalletSwitcher />
                 </div>
 
-                {/* Equity of the wallet selected in the switcher (Trading + Funding, from /topic/w{n}/portfolio). */}
+                {/* Equity of the wallet selected in the switcher (Trading + Funding, from the Worker's /api/live). */}
                 <div className="nav-bal" title="Total equity wallet aktif (Trading + Funding)">
                     <span className="label">BALANCE</span>
                     <span className="val">{navBalance}</span>
                 </div>
 
-                <div style={{ display: "flex", alignItems: "center", gap: "6px", marginLeft: "auto" }}>
+                <div className="nav-clock">
                     <div className="conn-dot" title="Connected"></div>
                     <span className="utc-clock" id="utc-clock">UTC {wibTime}</span>
                 </div>
 
                 <div className="nav-icons">
                     <ThemeToggle />
-                    <NotificationBell />
-                    <div className="nav-icon" title="Settings">
-                        {/* Inline SVG — see NotificationBell for why this project doesn't
-                            use an icon-font class here (nothing was ever wired to render it). */}
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                             strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <circle cx="12" cy="12" r="3" />
-                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
-                        </svg>
-                    </div>
                     <div className="avatar" title={username ?? ""}>{(username ?? "?").slice(0, 2).toUpperCase()}</div>
                     <button type="button" className="nav-icon nav-logout" title="Logout" aria-label="Logout" onClick={() => { void logout(); }}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"

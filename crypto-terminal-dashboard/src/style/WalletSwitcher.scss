@@ -334,34 +334,4 @@
         .sum-v.gold { color: var(--gold); }
     }
 
-    // "Statistik gabungan" entry point (opens the Overall popup)
-    .ws-overall {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        width: calc(100% - 20px);
-        margin: 10px 10px 4px;
-        padding: 9px 12px;
-        border: 1px solid var(--purple);
-        border-radius: 8px;
-        background: var(--purple-dim);
-        color: var(--text1);
-        font-family: inherit;
-        text-align: left;
-        cursor: pointer;
-        transition: filter var(--transition-fast);
-
-        svg { color: var(--purple); flex-shrink: 0; }
-        &:hover { filter: brightness(1.12); }
-        &:focus-visible { outline: none; box-shadow: var(--ring); }
-
-        .ws-overall-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-        .ws-overall-title { font-size: 11px; font-weight: 700; }
-        .ws-overall-sub { font-size: 9px; color: var(--text2); }
-        .ws-overall-pnl { margin-left: auto; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
-        .ws-overall-pnl.green { color: var(--green); }
-        .ws-overall-pnl.red { color: var(--red); }
-        .ws-overall-arrow { font-weight: 700; color: var(--purple); }
-        .ws-overall-text + .ws-overall-arrow { margin-left: auto; }
     }
-}
