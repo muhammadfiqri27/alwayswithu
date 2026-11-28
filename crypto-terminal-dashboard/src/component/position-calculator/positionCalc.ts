@@ -1,10 +1,11 @@
 /**
- * Position sizing math for the Trade tab calculator. Pure functions only, so
+ * Position sizing math for the Calculator tab. Pure functions only, so
  * the numbers can be checked without rendering anything.
  *
  * Two ways to place the stop loss, same max loss either way:
  * - "budget" (budget first): size = multiple × equity, SL distance = risk% ÷ multiple.
- * - "chart"  (technical first): SL comes from the chart, size = risk budget ÷ SL distance.
+ * - "chart"  (technical first): the SL price is already known from the trader's own analysis
+ *   (the value is kept as "chart" because it is persisted in localStorage), size = risk budget ÷ SL distance.
  * Take profit is either a price or derived from a target R:R (TP distance = SL distance × R).
  */
 
@@ -21,7 +22,7 @@ export interface CalcInput {
     slMode: SlMode;
     /** Position size as a multiple of equity (budget first). */
     multiple: number;
-    /** Stop loss price from the chart (technical first). */
+    /** Stop loss price known from the trader's own analysis (technical first). */
     slPrice: number;
     tpMode: TpMode;
     tpPrice: number;
@@ -60,7 +61,7 @@ export function calcPosition(i: CalcInput): CalcOutcome {
     if (!(Number.isFinite(i.leverage) && i.leverage >= 1)) errors.push("Leverage minimal 1x.");
     if (!pos(i.entry)) errors.push("Isi harga entry.");
     if (i.slMode === "budget" && !pos(i.multiple)) errors.push("Isi ukuran posisi (× modal).");
-    if (i.slMode === "chart" && !pos(i.slPrice)) errors.push("Isi harga stop loss dari chart.");
+    if (i.slMode === "chart" && !pos(i.slPrice)) errors.push("Isi harga stop loss.");
     if (i.tpMode === "price" && !pos(i.tpPrice)) errors.push("Isi harga take profit, atau pilih target R:R.");
     if (i.tpMode === "rr" && !pos(i.rr)) errors.push("Isi target R:R, mis. 2 untuk 1 : 2.");
     if (errors.length) return { ok: false, errors };

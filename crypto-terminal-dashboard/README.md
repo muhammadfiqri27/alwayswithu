@@ -14,7 +14,7 @@ Semua angka berasal dari OKX (lewat Worker), kecuali Macro Calendar yang berasal
 | **Terminal → Ringkasan** | Portfolio overview (equity, unrealized/realized PnL, ROI, margin), Goal progress, Realized PnL curve, PnL calendar, Trading statistics |
 | **Terminal → Posisi** | Account risk (margin utilization, jarak ke likuidasi), Open positions, Active orders, Recent activity, Macro calendar |
 | **Terminal → Riwayat** | Trading history (filter Profit/Loss/Long/Short, detail per trade, share card) |
-| **Kalkulator** | Hitung size/margin/SL/TP dari modal & risiko, dengan saldo dan harga live; chart rencana entry/SL/TP + R:R; salin ringkasan |
+| **Kalkulator** | Hitung size/margin/SL/TP dari modal & risiko, dengan saldo dan harga live; salin ringkasan. Di sebelahnya **Trading Journal** (kartu posisi tertutup + ringkasan win rate/net PnL, tap kartu untuk share card), lalu Open positions, Active orders, dan Account risk |
 | **Navbar** | Harga BTC live, wallet switcher (multi sub-akun), saldo, pencarian/filter pair, tema gelap/terang |
 
 Catatan data:
@@ -22,18 +22,20 @@ Catatan data:
 - OKX hanya mengembalikan maksimal ±100 posisi tertutup terakhir. Statistik, kalender, dan kurva PnL dihitung dari data itu.
 - **Realized PnL curve bukan equity akun.** Kurva = akumulasi PnL posisi yang sudah tutup. Deposit, withdraw, dan unrealized PnL tidak ikut karena OKX tidak menyediakan riwayat equity.
 - Data akun di-poll tiap 5 detik (berhenti saat tab disembunyikan). Harga BTC memakai WebSocket publik OKX (tanpa key).
+- Trading Journal menampilkan 24 kartu terbaru dulu, sisanya lewat kartu "Tampilkan lagi". Tombol "Sembunyikan $" menyembunyikan nominal USDT di kartu dan di gambar share; pilihannya hanya disimpan di perangkat ini (localStorage). Kartu tidak menyimpan apa pun di server.
 
 ## Yang sengaja dihapus
 
 Fitur ini dulu bergantung pada backend + database `porto-tracker`, jadi tidak ada di versi web ini:
 
-- Journal dan catatan per trade, Plan vs Actual, exclude/ignore trade
+- Catatan per trade (jurnal teks), Plan vs Actual, exclude/ignore trade. (Trading Journal berbentuk kartu **tetap ada** karena hanya butuh riwayat posisi OKX.)
 - Equity history harian (butuh snapshot di database)
 - Notifikasi in-app, alert harga, alert rule, checklist trading
 - Order ticket, tombol tutup posisi / batalkan order (order placement dinonaktifkan di Worker, balasan 403)
 - Kartu CVD dan Funding Rate (butuh stream backend), mode data dummy
+- Chart rencana entry/SL/TP di Kalkulator. Candle OKX diambil lewat IP Cloudflare milik Worker yang dipakai bersama, dan OKX sering membalas `50011 Too Many Requests`, jadi chart sering gagal dimuat. Perhitungan size/SL/TP tidak terpengaruh. Satu-satunya pemakaian candle yang tersisa adalah popover harga BTC (satu request saat dibuka, kegagalan ditangani dengan baik).
 
-Jurnal dan notifikasi trade tetap tersedia lewat bot Telegram (lihat `DASHBOARD.md` di repo bot).
+Catatan jurnal dan notifikasi trade tetap tersedia lewat bot Telegram (lihat `DASHBOARD.md` di repo bot).
 
 ## Arsitektur
 

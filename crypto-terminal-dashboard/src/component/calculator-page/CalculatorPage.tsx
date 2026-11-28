@@ -7,15 +7,15 @@ import { useCalculator } from "../position-calculator/useCalculator";
 import OpenPosition from "../open-position/OpenPosition";
 import ActiveOrders from "../active-orders/ActiveOrders";
 import AccountRiskSummary from "../account-risk/AccountRiskSummary";
-import PlanChart from "./PlanChart";
+import TradingJournal from "../trading-journal/TradingJournal";
 import { startOKXPrivateStream, stopOKXPrivateStream } from "../../services/OkxWsServices";
 import { fetchActiveOrders, fetchActivePosition } from "../../store/slices/WebSocketSlice";
 import "../../style/MyPortfolio.scss";
 import "../../style/CalculatorPage.scss";
 
 /**
- * Calculator tab (#/calc): position calculator next to a chart of the planned entry / SL / TP,
- * with the wallet's open positions, pending orders and account risk underneath for context.
+ * Calculator tab (#/calc): position calculator next to the Trading Journal (closed positions as
+ * cards), with the wallet's open positions, pending orders and account risk underneath for context.
  * Everything is read from OKX through the Worker; the page never places or changes an order.
  */
 function CalculatorPage() {
@@ -30,7 +30,6 @@ function CalculatorPage() {
     }, [dispatch]);
 
     const calc = useCalculator();
-    const { plan } = calc;
 
     return (
         <>
@@ -41,13 +40,7 @@ function CalculatorPage() {
                 </aside>
 
                 <main className="cp-col cp-main">
-                    <PlanChart
-                        instId={plan.instId}
-                        side={plan.side}
-                        entry={plan.entry}
-                        stopLoss={plan.stopLoss}
-                        takeProfit={plan.takeProfit}
-                    />
+                    <TradingJournal />
                     <div className="cp-grid">
                         <OpenPosition />
                         <ActiveOrders />

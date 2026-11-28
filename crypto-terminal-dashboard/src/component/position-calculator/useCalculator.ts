@@ -11,7 +11,7 @@ export const DEFAULT_PAIR = "BTC-USDT";
 
 /** Everything the user types in the calculator. Strings, because they are raw input fields. */
 export interface CalcForm {
-    /** Trade pair, canonical "BASE-QUOTE" (the chart uses "<pair>-SWAP"). */
+    /** Trade pair, canonical "BASE-QUOTE" (the instrument is "<pair>-SWAP"). */
     pair: string;
     syncEquity: boolean;
     equity: string;
@@ -43,20 +43,8 @@ function loadSaved(): CalcForm {
     }
 }
 
-const positive = (n: number) => (Number.isFinite(n) && n > 0 ? n : null);
-
-/** The plan the chart draws. Lines are null while the matching input is empty/invalid. */
-export interface CalcPlan {
-    instId: string;
-    side: CalcSide;
-    entry: number | null;
-    stopLoss: number | null;
-    takeProfit: number | null;
-}
-
 /**
- * State + math of the position calculator, shared by the input panel and the plan chart so the
- * chart always shows what the numbers say. Nothing here talks to the exchange: it only reads the
+ * State + math of the position calculator. Nothing here talks to the exchange: it only reads the
  * live equity of the active wallet (same source as the navbar BALANCE).
  */
 export function useCalculator() {
@@ -92,15 +80,8 @@ export function useCalculator() {
 
     const pair = toPair(form.pair) ?? DEFAULT_PAIR;
     const instId = `${pair}-SWAP`;
-    const plan: CalcPlan = {
-        instId,
-        side: form.side,
-        entry: positive(parseInput(form.entry)),
-        stopLoss: result ? result.sl : form.slMode === "chart" ? positive(parseInput(form.slPrice)) : null,
-        takeProfit: result ? result.tp : form.tpMode === "price" ? positive(parseInput(form.tpPrice)) : null,
-    };
 
-    return { form, set, update, reset, equity, liveEquity, hasLive, leverage, outcome, result, pair, instId, plan };
+    return { form, set, update, reset, equity, liveEquity, hasLive, leverage, outcome, result, pair, instId };
 }
 
 export type CalculatorModel = ReturnType<typeof useCalculator>;

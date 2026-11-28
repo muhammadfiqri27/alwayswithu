@@ -34,7 +34,7 @@ function PositionCalculator({ model }: Props) {
     const { form, set, update, reset, hasLive, liveEquity, leverage, outcome, result: r, pair, instId } = model;
 
     // Pair input: edits stay local until committed (blur / Enter / picking a suggestion), so the
-    // chart does not reload for every typed letter.
+    // saved setup and the live price lookup do not change on every typed letter.
     const [pairDraft, setPairDraft] = useState(form.pair);
     const commitPair = (raw: string) => {
         const next = toPair(raw);
@@ -187,7 +187,7 @@ function PositionCalculator({ model }: Props) {
                         <button type="button" className={form.slMode === "budget" ? "active" : ""} aria-pressed={form.slMode === "budget"}
                                 onClick={() => set("slMode", "budget")}>Belum tahu</button>
                         <button type="button" className={form.slMode === "chart" ? "active" : ""} aria-pressed={form.slMode === "chart"}
-                                onClick={() => set("slMode", "chart")}>Dari chart</button>
+                                onClick={() => set("slMode", "chart")}>Sudah tahu</button>
                     </div>
                     {form.slMode === "budget" ? (
                         <label className="pc-field">
@@ -204,7 +204,7 @@ function PositionCalculator({ model }: Props) {
                         </label>
                     ) : (
                         <label className="pc-field">
-                            <span>Harga SL dari chart</span>
+                            <span>Harga SL</span>
                             <input inputMode="decimal" value={form.slPrice} onChange={(e) => set("slPrice", e.target.value)}
                                    placeholder={form.side === "SHORT" ? "di atas entry" : "di bawah entry"} />
                         </label>

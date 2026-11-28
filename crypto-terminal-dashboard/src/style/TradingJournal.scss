@@ -1,0 +1,383 @@
+// TRADING JOURNAL (Kalkulator tab): a swipeable strip of share-style cards, one per closed OKX
+// position. The section follows the theme; the cards keep the share card's own dark look in both
+// themes because they are meant to read like the exported image.
+// Every class is `tj-` prefixed on purpose: short shared names (.pos/.neg/.pp) collided before.
+
+$tj-card-w: min(236px, 74vw);
+$tj-card-h: 252px;
+
+.tj {
+    background: var(--bg1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    padding: 12px;
+    min-width: 0; // lets the strip scroll instead of widening the page
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+// ---- header ---------------------------------------------------------------------
+
+.tj-head {
+    display: flex;
+    align-items: center;
+    gap: 8px 10px;
+    flex-wrap: wrap;
+}
+
+.tj-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding-bottom: 4px;
+    box-shadow: inset 0 -2px 0 var(--green);
+}
+
+.tj-count { font-size: 10px; color: var(--text3); }
+
+.tj-controls {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.tj-arrows { display: inline-flex; gap: 4px; }
+
+.tj-select select,
+.tj-btn {
+    height: 28px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border2);
+    background: var(--bg2);
+    color: var(--text1);
+    padding: 0 10px;
+    cursor: pointer;
+
+    &:focus-visible { outline: none; box-shadow: var(--ring); }
+}
+
+.tj-btn {
+    white-space: nowrap;
+
+    @media (hover: hover) {
+        &:hover { border-color: var(--text3); }
+    }
+    &.on { border-color: var(--purple); background: var(--purple-dim); color: var(--purple); }
+    &.icon { width: 28px; padding: 0; font-size: 15px; line-height: 1; }
+}
+
+// ---- summary --------------------------------------------------------------------
+
+.tj-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+    gap: 6px;
+
+    > div {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 0;
+        padding: 7px 9px;
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+    }
+
+    dt {
+        font-size: 8.5px;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        color: var(--text3);
+    }
+
+    dd {
+        font-size: 13px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+
+        small { margin-left: 5px; font-size: 9px; font-weight: 500; color: var(--text3); }
+    }
+
+    .tj-up { color: var(--green); }
+    .tj-down { color: var(--red); }
+}
+
+// ---- strip ----------------------------------------------------------------------
+
+.tj-track {
+    display: flex;
+    flex-shrink: 0;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    overscroll-behavior-x: contain;
+
+    &::-webkit-scrollbar { height: 6px; }
+    &::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+}
+
+.tj-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 28px 12px;
+    text-align: center;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--text3);
+    border: 1px dashed var(--border2);
+    border-radius: var(--radius-sm);
+}
+
+.tj-skel {
+    flex: 0 0 $tj-card-w;
+    height: $tj-card-h;
+    border-radius: 12px;
+    border: 1px solid #242a38;
+    background: linear-gradient(100deg, #0b0d13 30%, #151a26 50%, #0b0d13 70%) 0 0 / 200% 100%;
+    animation: tj-shimmer 1.4s linear infinite;
+}
+
+@keyframes tj-shimmer { to { background-position: -200% 0; } }
+
+// "Tampilkan lagi" tile at the end of the strip.
+.tj-more {
+    flex: 0 0 148px;
+    display: flex;
+    scroll-snap-align: start;
+
+    button {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 12px;
+        font-family: var(--font-mono);
+        color: var(--text2);
+        background: transparent;
+        border: 1px dashed var(--border2);
+        border-radius: 12px;
+        cursor: pointer;
+
+        b { font-size: 11px; color: var(--text1); }
+        span { font-size: 9px; color: var(--text3); }
+
+        &:focus-visible { outline: none; box-shadow: var(--ring); }
+
+        @media (hover: hover) {
+            &:hover { border-color: var(--text3); }
+        }
+    }
+}
+
+// ---- card -----------------------------------------------------------------------
+
+.tj-card {
+    --tj-accent: #00c076;
+    --tj-glow: rgba(0, 192, 118, 0.14);
+
+    position: relative;
+    flex: 0 0 $tj-card-w;
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    min-height: $tj-card-h;
+    padding: 14px 14px 0;
+    border-radius: 12px;
+    border: 1px solid #242a38;
+    background: radial-gradient(130% 70% at 100% 0%, var(--tj-glow), transparent 62%), #0b0d13;
+    box-shadow: inset 0 2px 0 var(--tj-accent);
+    color: #e8ecf5;
+    font-family: var(--font-mono);
+    overflow: hidden;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+
+    &.loss { --tj-accent: #f5384e; --tj-glow: rgba(245, 56, 78, 0.14); }
+    &.flat { --tj-accent: #8a94ad; --tj-glow: rgba(138, 148, 173, 0.1); }
+
+    &:focus-within { border-color: var(--purple); }
+
+    @media (hover: hover) {
+        &:hover { border-color: #3a4256; transform: translateY(-2px); }
+    }
+}
+
+// Stretched button: the whole card is the tap target.
+.tj-hit {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    border: none;
+    border-radius: inherit;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &:focus-visible { outline: none; box-shadow: var(--ring); }
+}
+
+.tj-ghost {
+    position: absolute;
+    top: -30px;
+    right: -40px;
+    z-index: 0;
+    width: 170px;
+    height: 170px;
+    opacity: 0.07;
+    transform: rotate(-8deg);
+    pointer-events: none;
+
+    svg { width: 100%; height: 100%; }
+}
+
+.tj-card > *:not(.tj-hit):not(.tj-ghost) { position: relative; z-index: 1; }
+
+.tj-card-top { display: flex; align-items: center; gap: 8px; }
+
+.tj-brand {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    font-size: 9px;
+    color: #8a94ad;
+
+    b { font-size: 11px; color: #e8ecf5; }
+}
+
+.tj-pair { display: block; margin-top: 20px; font-size: 13px; font-weight: 600; }
+
+.tj-meta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+    font-size: 9px;
+    color: #8a94ad;
+
+    .long { color: #00c076; font-weight: 700; }
+    .short { color: #f5384e; font-weight: 700; }
+}
+
+.tj-sep { width: 1px; height: 9px; background: #3a4256; }
+
+.tj-pnl {
+    display: block;
+    margin-top: 14px;
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+
+    small { margin-left: 5px; font-size: 10px; font-weight: 700; letter-spacing: 0; color: #e8ecf5; }
+}
+
+.tj-pct { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.tj-pnl.tj-up, .tj-pct.tj-up { color: #00c076; }
+.tj-pnl.tj-down, .tj-pct.tj-down { color: #f5384e; }
+
+.tj-prices {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 16px 0 14px;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+
+    span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    small { font-size: 9px; color: #8a94ad; }
+}
+
+.tj-foot {
+    margin: auto -14px 0;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid #242a38;
+    background: #0d0f16;
+}
+
+.tj-coin { flex-shrink: 0; display: flex; }
+
+.tj-foot-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    font-size: 9px;
+    color: #8a94ad;
+
+    b { font-size: 10px; color: #e8ecf5; }
+    span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+.tj-share {
+    margin-left: auto;
+    padding: 3px 7px;
+    font-size: 9px;
+    font-weight: 700;
+    color: #9c6eff;
+    white-space: nowrap;
+    border-radius: 999px;
+    border: 1px solid rgba(156, 110, 255, 0.4);
+}
+
+// ---- small screens / touch --------------------------------------------------------
+
+// Phones swipe the strip, so the arrow buttons go away and the filters share one row.
+@media (hover: none), (max-width: 600px) {
+    .tj-arrows { display: none; }
+}
+
+@media (max-width: 600px) {
+    .tj { padding: 10px; }
+
+    .tj-controls {
+        margin-left: 0;
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 6px;
+    }
+
+    .tj-select select,
+    .tj-btn {
+        padding: 0 7px;
+        font-size: 10px;
+    }
+
+    .tj-select select { width: 100%; text-overflow: ellipsis; }
+}
+
+@media (pointer: coarse) {
+    .tj-select select,
+    .tj-btn { height: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tj-track { scroll-behavior: auto; }
+    .tj-card { transition: none; transform: none !important; }
+    .tj-skel { animation: none; }
+}
