@@ -35,6 +35,14 @@ export interface PortfolioSummaryDto {
     earnEquityUsd?: string;
 }
 
+/** GET /api/kurs: live USDT/IDR (last trade on Indodax). `at` is epoch ms of the reading. */
+export interface KursDto {
+    rate: number;
+    pair: string;
+    source: string;
+    at: number;
+}
+
 export interface TickerDto {
     instId?: string;
     last?: string;

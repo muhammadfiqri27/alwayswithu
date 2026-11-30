@@ -19,6 +19,7 @@ const price = (v: number) => {
     return v.toLocaleString("en-US", { maximumFractionDigits: a >= 100 ? 2 : a >= 1 ? 4 : 6 });
 };
 const ratio = (v: number) => `1 : ${v.toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
+const clock = (ms: number) => new Date(ms).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
 const coinAmount = (v: number) => v.toLocaleString("en-US", { maximumSignificantDigits: 4 });
 
 interface Props {
@@ -31,7 +32,7 @@ interface Props {
  * by hand in OKX, and "Salin ringkasan" copies the numbers for that.
  */
 function PositionCalculator({ model }: Props) {
-    const { form, set, update, reset, hasLive, liveEquity, leverage, outcome, result: r, pair, instId } = model;
+    const { form, set, update, reset, kursStatus, hasLive, liveEquity, leverage, outcome, result: r, pair, instId } = model;
 
     // Pair input: edits stay local until committed (blur / Enter / picking a suggestion), so the
     // saved setup and the live price lookup do not change on every typed letter.
@@ -273,10 +274,27 @@ function PositionCalculator({ model }: Props) {
             </div>
 
             <div className="pcm-foot">
-                <label className="pcm-kurs">
-                    <span>Kurs USDT</span>
-                    <input inputMode="decimal" value={form.kurs} onChange={(e) => set("kurs", e.target.value)} aria-label="Kurs 1 USDT dalam rupiah" />
-                </label>
+                <div className="pcm-kurs-box">
+                    <div className="pcm-kurs-row">
+                        <label className="pcm-kurs">
+                            <span>Kurs USDT</span>
+                            <input inputMode="decimal" value={form.kurs} onChange={(e) => update({ kursLive: false, kurs: e.target.value })}
+                                   aria-label="Kurs 1 USDT dalam rupiah" />
+                        </label>
+                        <button type="button" className={`pc-chip ${form.kursLive ? "active" : ""}`} aria-pressed={form.kursLive}
+                                onClick={() => set("kursLive", !form.kursLive)}
+                                title="Ikutin kurs USDT/IDR Indodax, diperbarui tiap menit">
+                            {form.kursLive ? "● Kurs live" : "○ Kurs live"}
+                        </button>
+                    </div>
+                    {kursStatus.state === "ok" && kursStatus.at !== undefined && (
+                        <span className="pcm-kurs-note">Indodax USDT/IDR · {clock(kursStatus.at)}</span>
+                    )}
+                    {kursStatus.state === "loading" && <span className="pcm-kurs-note">Memuat kurs live…</span>}
+                    {kursStatus.state === "error" && (
+                        <span className="pcm-kurs-note err" role="alert">Kurs live gagal dimuat, pakai angka terakhir{kursStatus.error ? ` (${kursStatus.error})` : ""}</span>
+                    )}
+                </div>
                 <div className="pcm-actions">
                     <button type="button" className="pcm-btn ghost" onClick={reset}>Reset</button>
                     <button type="button" className={`pcm-btn ${form.side.toLowerCase()}`} onClick={() => void copySummary()}

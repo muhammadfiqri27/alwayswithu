@@ -5,6 +5,7 @@ import type {
     CandleDto,
     FundingBalanceDto,
     FundingRateDto,
+    KursDto,
     MacroCalendarResponseDto,
     OrderDto,
     PortfolioSummaryDto,
@@ -58,6 +59,9 @@ export const api = {
     /** Funding-account (wallet) balances — a separate bucket from the trading account; not counted in margin/equity. */
     getFundingBalances: (walletIndex?: number) =>
         request<FundingBalanceDto[]>(`/api/portfolio/funding-balances?${w(walletIndex)}`),
+
+    // exchange rate (USDT → IDR), read-only, not wallet-scoped
+    getKurs: () => request<KursDto>("/api/kurs"),
 
     // market
     getTicker: (instId = APP_CONFIG.defaultInstId, walletIndex?: number) =>

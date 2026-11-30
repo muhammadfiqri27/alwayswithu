@@ -203,6 +203,15 @@
     border-top: 1px solid var(--border);
 }
 
+.pcm-kurs-box { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.pcm-kurs-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.pcm-kurs-note {
+    font-size: 9px;
+    color: var(--text3);
+
+    &.err { color: var(--red); }
+}
+
 .pcm-kurs {
     display: flex;
     align-items: center;
