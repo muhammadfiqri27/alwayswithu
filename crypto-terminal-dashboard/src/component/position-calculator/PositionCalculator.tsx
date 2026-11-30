@@ -287,9 +287,13 @@ function PositionCalculator({ model }: Props) {
                             {form.kursLive ? "● Kurs live" : "○ Kurs live"}
                         </button>
                     </div>
-                    {kursStatus.state === "ok" && kursStatus.at !== undefined && (
+                    {kursStatus.state === "ok" && kursStatus.at !== undefined && (kursStatus.source === "coinbase" ? (
+                        <span className="pcm-kurs-note warn" title="Indodax tidak bisa dijangkau. Kurs cadangan dari Coinbase bisa beda 1-3% dari harga Indodax.">
+                            Cadangan Coinbase (perkiraan, Indodax gagal) · {clock(kursStatus.at)}
+                        </span>
+                    ) : (
                         <span className="pcm-kurs-note">Indodax USDT/IDR · {clock(kursStatus.at)}</span>
-                    )}
+                    ))}
                     {kursStatus.state === "loading" && <span className="pcm-kurs-note">Memuat kurs live…</span>}
                     {kursStatus.state === "error" && (
                         <span className="pcm-kurs-note err" role="alert">Kurs live gagal dimuat, pakai angka terakhir{kursStatus.error ? ` (${kursStatus.error})` : ""}</span>

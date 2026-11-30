@@ -38,6 +38,8 @@ export interface KursStatus {
     state: "off" | "loading" | "ok" | "error";
     /** Epoch ms of the last good reading. */
     at?: number;
+    /** "coinbase" = backup source (an estimate): Indodax could not be reached. */
+    source?: string;
     error?: string;
 }
 
@@ -83,17 +85,17 @@ export function useCalculator() {
     const [kursStatus, setKursStatus] = useState<KursStatus>({ state: "off" });
     const lastKursAt = useRef(0);
     const fetchKurs = useCallback(async (isCurrent: () => boolean) => {
-        setKursStatus((s) => (s.state === "ok" ? s : { state: "loading", at: s.at }));
+        setKursStatus((s) => (s.state === "ok" ? s : { state: "loading", at: s.at, source: s.source }));
         try {
             const q = await api.getKurs();
             if (!isCurrent()) return;
             if (!(Number.isFinite(q.rate) && q.rate > 0)) throw new Error("kurs kosong");
             lastKursAt.current = Date.now();
             setForm((f) => (f.kursLive ? { ...f, kurs: String(Math.round(q.rate)) } : f));
-            setKursStatus({ state: "ok", at: q.at });
+            setKursStatus({ state: "ok", at: q.at, source: q.source });
         } catch (e) {
             if (!isCurrent()) return;
-            setKursStatus((s) => ({ state: "error", at: s.at, error: e instanceof Error ? e.message.replace(/^API \d+:\s*/, "") : "gagal" }));
+            setKursStatus((s) => ({ state: "error", at: s.at, source: s.source, error: e instanceof Error ? e.message.replace(/^API \d+:\s*/, "") : "gagal" }));
         }
     }, []);
     useEffect(() => {
