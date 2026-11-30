@@ -3,6 +3,7 @@ import { useSelector } from "react-redux";
 import type { RootState } from "../../store";
 import { api } from "../../services/apiClient";
 import renderCoinSvg from "../render-coin/RenderCoin";
+import { useCurrency } from "../../currency/useCurrency";
 import "../../style/TriggeredFeed.scss";
 
 // How many of the most-recent closed positions to scan for a TP/SL trigger
@@ -47,6 +48,7 @@ function timeAgo(ts: number): string {
  * place to "Take Profit"/"Stop Loss" once the per-position lookup resolves.
  */
 function TriggeredFeed() {
+    const { fmt } = useCurrency();
     const closedPositionsHistory = useSelector((state: RootState) => state.ws.closedPositionsHistory);
 
     const scanTargets = useMemo(() => {
@@ -151,11 +153,7 @@ function TriggeredFeed() {
                                     </div>
                                     <div className="tf-row2">
                                         <span className={`tf-pnl ${it.pnl >= 0 ? "g" : "r"}`}>
-                                            {it.pnl >= 0 ? "+" : "-"}$
-                                            {Math.abs(it.pnl).toLocaleString("en-US", {
-                                                minimumFractionDigits: 2,
-                                                maximumFractionDigits: 2,
-                                            })}
+                                            {fmt(it.pnl, { sign: true })}
                                         </span>
                                         <span className="tf-time">{timeAgo(it.ts)}</span>
                                     </div>

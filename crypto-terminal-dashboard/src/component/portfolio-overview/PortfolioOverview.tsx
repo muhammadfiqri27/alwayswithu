@@ -6,9 +6,11 @@ import { setGoal } from "../../store/slices/GoalSlice";
 import "../../style/PortfolioOverview.scss";
 import PnlCalendar from "../pnl-calendar/PnlCalendar";
 import PnlCurveChart from "../pnl-curve/PnlCurveChart";
+import { useCurrency } from "../../currency/useCurrency";
 
 function PortfolioOverview() {
     const dispatch = useDispatch<AppDispatch>();
+    const { fmt } = useCurrency();
 
     const {
         balanceData,
@@ -230,10 +232,7 @@ function PortfolioOverview() {
                 </div>
 
                 <div className="port-balance" id="port-bal">
-                    ${combinedValue.toLocaleString("en-US", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                    })}
+                    {fmt(combinedValue)}
                 </div>
                 <div className="port-sub">Total Portfolio Value · Trading + Funding</div>
 
@@ -242,7 +241,7 @@ function PortfolioOverview() {
                         className="port-funding-note"
                         title="Included above, but sitting in the separate Funding (wallet) bucket — not deployed as margin, so it isn't part of any trading PnL/ROI number on this card."
                     >
-                        incl. ${fundingStableUsd.toLocaleString("en-US", { maximumFractionDigits: 2 })} idle in Funding
+                        incl. {fmt(fundingStableUsd)} idle in Funding
                         <span className="port-funding-tag">NOT MARGIN</span>
                     </div>
                 )}
@@ -252,7 +251,7 @@ function PortfolioOverview() {
                         className="port-funding-note"
                         title="Saldo di OKX Earn (Simple Earn / staking). Ditampilkan terpisah — TIDAK termasuk di total di atas, PnL, atau Equity History."
                     >
-                        + ${earnUsd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} di Earn
+                        + {fmt(earnUsd)} di Earn
                         <span className="port-funding-tag earn">TIDAK DIHITUNG</span>
                     </div>
                 )}
@@ -340,13 +339,12 @@ function PortfolioOverview() {
                             </div>
                             <div className="goal-range-sub">
                                 <span>
-                                    ${startCapital.toLocaleString("en-US")} → $
-                                    {targetCapital.toLocaleString("en-US")}
+                                    {fmt(startCapital, { digits: 0 })} → {fmt(targetCapital, { digits: 0 })}
                                 </span>
                                 <span>
                                     {goalReached
                                         ? "🏆 Target tercapai!"
-                                        : `Sisa $${goalRemaining.toLocaleString("en-US", { maximumFractionDigits: 2 })}`}
+                                        : `Sisa ${fmt(goalRemaining)}`}
                                 </span>
                             </div>
                         </>
@@ -357,16 +355,14 @@ function PortfolioOverview() {
                     <div className="pnl-chip">
                         <div className="lbl">Unrealized</div>
                         <div className={`val ${unrealizedPnL >= 0 ? "green" : "red"}`} id="pnl-unrealized">
-                            {unrealizedPnL >= 0 ? "+" : ""}$
-                            {unrealizedPnL.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                            {fmt(unrealizedPnL, { sign: true })}
                         </div>
                     </div>
 
                     <div className="pnl-chip">
                         <div className="lbl">Realized (Arsip)</div>
                         <div className={`val ${totalRealizedFromApi >= 0 ? "green" : "red"}`} id="pnl-realized">
-                            {totalRealizedFromApi >= 0 ? "+" : ""}$
-                            {totalRealizedFromApi.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                            {fmt(totalRealizedFromApi, { sign: true })}
                         </div>
                     </div>
 
@@ -381,24 +377,21 @@ function PortfolioOverview() {
                     <div className="pnl-chip">
                         <div className="lbl">Daily Pnl</div>
                         <div className={`val ${dailyPnl >= 0 ? "green" : "red"}`} id="pnl-daily">
-                            {dailyPnl >= 0 ? "+" : ""}$
-                            {dailyPnl.toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                            {fmt(dailyPnl, { sign: true })}
                         </div>
                     </div>
 
                     <div className="pnl-chip">
                         <div className="lbl">Weekly</div>
                         <div className={`val ${weeklyPnl >= 0 ? "green" : "red"}`}>
-                            {weeklyPnl >= 0 ? "+" : "-"}$
-                            {Math.abs(weeklyPnl).toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                            {fmt(weeklyPnl, { sign: true })}
                         </div>
                     </div>
 
                     <div className="pnl-chip">
                         <div className="lbl">Year</div>
                         <div className={`val ${yearlyPnl >= 0 ? "green" : "red"}`}>
-                            {yearlyPnl >= 0 ? "+" : "-"}$
-                            {Math.abs(yearlyPnl).toLocaleString("en-US", { minimumFractionDigits: 2 })}
+                            {fmt(yearlyPnl, { sign: true })}
                         </div>
                     </div>
                 </div>
@@ -414,22 +407,19 @@ function PortfolioOverview() {
                     <div className="margin-item">
                         <div className="lbl">Initial Margin (IMR)</div>
                         <div className="val blue">
-                            $
-                            {initialMargin.toLocaleString("en-US", { maximumFractionDigits: 2 })}
+                            {fmt(initialMargin)}
                         </div>
                     </div>
                     <div className="margin-item">
                         <div className="lbl">Available Margin</div>
                         <div className="val">
-                            $
-                            {availableMargin.toLocaleString("en-US", { maximumFractionDigits: 2 })}
+                            {fmt(availableMargin)}
                         </div>
                     </div>
                     <div className="margin-item">
                         <div className="lbl">Used Margin</div>
                         <div className="val gold">
-                            $
-                            {usedMargin.toLocaleString("en-US", { maximumFractionDigits: 2 })}
+                            {fmt(usedMargin)}
                         </div>
                     </div>
                 </div>
@@ -478,7 +468,7 @@ function PortfolioOverview() {
                         <div className="stat-item">
                             <div className="lbl">Total Realized PnL</div>
                             <div className={`val ${totalRealizedFromApi >= 0 ? "green" : "red"}`}>
-                                {totalRealizedFromApi >= 0 ? "+" : ""}${totalRealizedFromApi.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                {fmt(totalRealizedFromApi, { sign: true })}
                             </div>
                         </div>
                         <div className="stat-item">
@@ -488,19 +478,19 @@ function PortfolioOverview() {
                         <div className="stat-item">
                             <div className="lbl">Best Trade</div>
                             <div className="val green">
-                                +${bestTrade.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                {fmt(bestTrade, { sign: true })}
                             </div>
                         </div>
                         <div className="stat-item">
                             <div className="lbl">Worst Trade</div>
                             <div className="val red">
-                                -${Math.abs(worstTrade).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                {fmt(-Math.abs(worstTrade), { sign: true })}
                             </div>
                         </div>
                         <div className="stat-item">
                             <div className="lbl">Fees Paid</div>
                             <div className="val" style={{ color: "var(--text2)" }}>
-                                ${totalFeesPaid.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                {fmt(totalFeesPaid)}
                             </div>
                         </div>
                         <div className="stat-item">

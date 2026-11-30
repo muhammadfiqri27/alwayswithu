@@ -15,6 +15,8 @@ import {
     type TooltipItem,
 } from "chart.js";
 import { Line } from "react-chartjs-2";
+import { useCurrency } from "../../currency/useCurrency";
+import { showsIdr } from "../../currency/format";
 import "../../style/PnlCurve.scss";
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Filler);
@@ -36,8 +38,6 @@ interface Point {
 
 const closeTimeOf = (t: { uTime?: string; cTime?: string }) => parseInt(t?.uTime || t?.cTime || "0", 10) || 0;
 const pnlOf = (t: { realizedPnl?: string; pnl?: string }) => parseFloat(t?.realizedPnl || t?.pnl || "0") || 0;
-const fmtUsd = (v: number) => `${v < 0 ? "-" : ""}$${Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const fmtSigned = (v: number) => `${v >= 0 ? "+" : "-"}$${Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 /**
  * Cumulative REALIZED PnL over the closed positions OKX returned (GET /api/positions/history),
@@ -50,6 +50,10 @@ const fmtSigned = (v: number) => `${v >= 0 ? "+" : "-"}$${Math.abs(v).toLocaleSt
  * Lives inside PortfolioOverview's .card and reuses its .sparkline-* chrome.
  */
 function PnlCurveChart() {
+    const { fmt, money } = useCurrency();
+    const idr = showsIdr(money);
+    const fmtUsd = (v: number) => fmt(v);
+    const fmtSigned = (v: number) => fmt(v, { sign: true });
     const { closedPositionsHistory, closedHistoryLoading, closedHistoryError } = useSelector((state: RootState) => state.ws);
     const [rangeIdx, setRangeIdx] = useState(DEFAULT_RANGE_IDX);
     const [showDetail, setShowDetail] = useState(false);
@@ -162,7 +166,7 @@ function PnlCurveChart() {
                 ticks: {
                     color: themeText3,
                     font: { family: "JetBrains Mono", size: 9 },
-                    callback: (val) => `$${Number(val).toLocaleString(undefined, { maximumFractionDigits: 0 })}`,
+                    callback: (val) => (idr ? fmt(Number(val), { compact: true }) : fmt(Number(val), { digits: 0 })),
                 },
                 border: { display: false },
             },

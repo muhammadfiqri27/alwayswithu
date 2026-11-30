@@ -7,6 +7,9 @@ import { api } from "../../services/apiClient";
 import ShareCard, { type ShareCardData } from "../share-card/ShareCard";
 import PairFilterChip from "../pair-search/PairFilterChip";
 import { matchesPair } from "../../utils/pair";
+import { useCurrency } from '../../currency/useCurrency';
+import { getMoney } from '../../currency/currencyStore';
+import { fmtMoney, showsIdr } from '../../currency/format';
 
 interface RealizedEventsState {
     loading: boolean;
@@ -14,7 +17,12 @@ interface RealizedEventsState {
     items: Record<string, any>[];
 }
 
-const formatUsd = (v: number, d = 2) => '$' + Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+// Magnitude only (callers add the sign), in the display currency. The component subscribes via useCurrency()
+// so it re-renders when the currency or rate changes; this helper reads the current choice.
+const formatUsd = (v: number, d = 2) => {
+    const m = getMoney();
+    return fmtMoney(v, m, { abs: true, ...(showsIdr(m) ? {} : { digits: d }) });
+};
 const formatPrc = (v: number) => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 const formatDuration = (m: number) => {
@@ -60,6 +68,7 @@ const subTypeInfo = (subType: string | undefined) => {
 };
 
 function TradingHistoryList() {
+    useCurrency();
     const { closedPositionsHistory } = useSelector((state: RootState) => state.ws);
     const pairFilter = useSelector((state: RootState) => state.pairFilter.pair);
     // 1. Ubah tipe state

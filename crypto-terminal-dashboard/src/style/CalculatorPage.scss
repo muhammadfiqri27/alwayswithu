@@ -1,9 +1,9 @@
-// CALCULATOR TAB (#/calc): position calculator | trading journal + positions/orders.
+// CALCULATOR TAB (#/calc): the position calculator, centred.
 // Theme tokens come from index.css, .card chrome from MyPortfolio.scss.
 
 .calc-page {
-    display: grid;
-    grid-template-columns: minmax(300px, 380px) 1fr;
+    display: flex;
+    justify-content: center;
     height: calc(100vh - 44px);
     overflow: hidden;
 
@@ -24,16 +24,9 @@
     &::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
 }
 
-.cp-left { border-right: 1px solid var(--border); }
+.cp-left { width: 100%; max-width: 460px; }
 
-.cp-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 10px;
-    align-items: start;
-}
-
-// Narrow screens (phones/tablets): one column, calculator first, then the journal and positions.
+// Narrow screens (phones/tablets): natural page scroll.
 @media (max-width: 900px) {
     .calc-page {
         display: flex;
@@ -41,5 +34,5 @@
         height: auto;
         overflow: visible;
     }
-    .cp-col { overflow: visible; border-right: none; padding: 10px 12px; }
+    .cp-col { overflow: visible; padding: 10px 12px; max-width: none; }
 }

@@ -5,14 +5,18 @@ import { api } from "../../services/apiClient";
 import { toPair } from "../../utils/pair";
 import { parseInput, priceString, type CalcSide } from "./positionCalc";
 import { DEFAULT_PAIR, type CalculatorModel } from "./useCalculator";
+import { useCurrency } from "../../currency/useCurrency";
+import { setKursLive, setKursManual } from "../../currency/currencyStore";
+import { fmtMoney, showsIdr, type MoneyCtx } from "../../currency/format";
 import "../../style/PositionCalculator.scss";
 
 const MULTIPLE_PRESETS = ["1", "1.5", "2", "3"];
 const RR_PRESETS = ["1.5", "2", "3"];
 const COMMON_PAIRS = ["BTC-USDT", "ETH-USDT", "SOL-USDT", "XRP-USDT", "DOGE-USDT"];
 
-const usd = (v: number) => `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-const idr = (v: number) => `Rp${Math.round(v).toLocaleString("id-ID")}`;
+/** Plain USD/USDT (the unit the exchange order form takes), regardless of the display currency. */
+const USD_CTX: MoneyCtx = { currency: "usd", kurs: null };
+const usd = (v: number) => fmtMoney(v, USD_CTX);
 const pct = (v: number) => `${(v * 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}%`;
 const price = (v: number) => {
     const a = Math.abs(v);
@@ -32,7 +36,7 @@ interface Props {
  * by hand in OKX, and "Salin ringkasan" copies the numbers for that.
  */
 function PositionCalculator({ model }: Props) {
-    const { form, set, update, reset, kursStatus, hasLive, liveEquity, leverage, outcome, result: r, pair, instId } = model;
+    const { form, set, update, reset, hasLive, liveEquity, leverage, outcome, result: r, pair, instId } = model;
 
     // Pair input: edits stay local until committed (blur / Enter / picking a suggestion), so the
     // saved setup and the live price lookup do not change on every typed letter.
@@ -83,8 +87,12 @@ function PositionCalculator({ model }: Props) {
     };
 
     const entry = parseInput(form.entry);
-    const kurs = parseInput(form.kurs);
-    const showIdr = Number.isFinite(kurs) && kurs > 0;
+    const cur = useCurrency();
+    const { fmt, kursLive, kursState, kursAt, kursSource, kursError } = cur;
+    const idr = showsIdr(cur.money);
+    // The rate field is a draft while typing: a half-typed "165" must not be pushed into the global rate.
+    const [kursDraft, setKursDraft] = useState<string | null>(null);
+    const kursShown = kursDraft ?? String(Math.round(cur.kurs ?? cur.manual));
     const coin = pair.split("-")[0];
     const verdict = !r ? null : r.problems.length ? "bad" : r.rr < 1 ? "warn" : "ok";
 
@@ -99,8 +107,9 @@ function PositionCalculator({ model }: Props) {
         const text = [
             `${instId.replace("-SWAP", "")} ${form.side} ${leverage}x`,
             `Entry ${price(entry)} · SL ${price(r.sl)} (${pct(r.slDist)}) · TP ${price(r.tp)} (${pct(r.tpDist)})`,
-            `Size ${usd(r.notional)} (${coinAmount(r.sizeCoin)} ${coin}) · Margin ${usd(r.margin)}`,
-            `Rugi di SL -${usd(r.loss)} · Untung di TP +${usd(r.gain)} · R:R ${ratio(r.rr)}`,
+            // The order form on the exchange takes USDT, so the copied plan always carries it; the chosen currency follows in brackets.
+            `Size ${usd(r.notional)}${idr ? ` (≈ ${fmt(r.notional)})` : ""} (${coinAmount(r.sizeCoin)} ${coin}) · Margin ${usd(r.margin)}${idr ? ` (≈ ${fmt(r.margin)})` : ""}`,
+            `Rugi di SL -${fmt(r.loss)} · Untung di TP +${fmt(r.gain)} · R:R ${ratio(r.rr)}`,
         ].join("\n");
         try {
             await navigator.clipboard.writeText(text);
@@ -257,15 +266,15 @@ function PositionCalculator({ model }: Props) {
                         </div>
 
                         <dl className="pc-grid">
-                            <div className="hl"><dt>Margin</dt><dd>{usd(r.margin)}</dd></div>
-                            <div className="hl"><dt>Size</dt><dd>{usd(r.notional)}<small>{coinAmount(r.sizeCoin)} {coin}</small></dd></div>
+                            <div className="hl"><dt>Margin</dt><dd>{fmt(r.margin)}{idr && <small>{usd(r.margin)}</small>}</dd></div>
+                            <div className="hl"><dt>Size</dt><dd>{fmt(r.notional)}<small>{idr ? `${usd(r.notional)} · ` : ""}{coinAmount(r.sizeCoin)} {coin}</small></dd></div>
                             <div><dt>Stop loss</dt><dd className="neg">{price(r.sl)}<small>{pct(r.slDist)}</small></dd></div>
                             <div><dt>Take profit</dt><dd className="pos">{price(r.tp)}<small>{pct(r.tpDist)}</small></dd></div>
                         </dl>
 
                         <dl className="pcm-lines">
-                            <div><dt>Rugi di SL</dt><dd className="neg">-{usd(r.loss)}{showIdr && <small> ≈ {idr(r.loss * kurs)}</small>}</dd></div>
-                            <div><dt>Untung di TP</dt><dd className="pos">+{usd(r.gain)}{showIdr && <small> ≈ {idr(r.gain * kurs)}</small>}</dd></div>
+                            <div><dt>Rugi di SL</dt><dd className="neg">-{fmt(r.loss)}</dd></div>
+                            <div><dt>Untung di TP</dt><dd className="pos">+{fmt(r.gain)}</dd></div>
                             <div><dt>R:R</dt><dd>{ratio(r.rr)}</dd></div>
                             <div><dt>Perkiraan likuidasi</dt><dd>{price(r.liq)}</dd></div>
                         </dl>
@@ -278,25 +287,31 @@ function PositionCalculator({ model }: Props) {
                     <div className="pcm-kurs-row">
                         <label className="pcm-kurs">
                             <span>Kurs USDT</span>
-                            <input inputMode="decimal" value={form.kurs} onChange={(e) => update({ kursLive: false, kurs: e.target.value })}
+                            <input inputMode="decimal" value={kursShown}
+                                   onChange={(e) => {
+                                       setKursDraft(e.target.value);
+                                       const n = parseInput(e.target.value);
+                                       if (Number.isFinite(n)) setKursManual(n); // typing a rate turns "live" off
+                                   }}
+                                   onBlur={() => setKursDraft(null)}
                                    aria-label="Kurs 1 USDT dalam rupiah" />
                         </label>
-                        <button type="button" className={`pc-chip ${form.kursLive ? "active" : ""}`} aria-pressed={form.kursLive}
-                                onClick={() => set("kursLive", !form.kursLive)}
+                        <button type="button" className={`pc-chip ${kursLive ? "active" : ""}`} aria-pressed={kursLive}
+                                onClick={() => { setKursDraft(null); setKursLive(!kursLive); }}
                                 title="Ikutin kurs USDT/IDR Indodax, diperbarui tiap menit">
-                            {form.kursLive ? "● Kurs live" : "○ Kurs live"}
+                            {kursLive ? "● Kurs live" : "○ Kurs live"}
                         </button>
                     </div>
-                    {kursStatus.state === "ok" && kursStatus.at !== undefined && (kursStatus.source === "coinbase" ? (
+                    {kursState === "ok" && kursAt !== undefined && (kursSource === "coinbase" ? (
                         <span className="pcm-kurs-note warn" title="Indodax tidak bisa dijangkau. Kurs cadangan dari Coinbase bisa beda 1-3% dari harga Indodax.">
-                            Cadangan Coinbase (perkiraan, Indodax gagal) · {clock(kursStatus.at)}
+                            Cadangan Coinbase (perkiraan, Indodax gagal) · {clock(kursAt)}
                         </span>
                     ) : (
-                        <span className="pcm-kurs-note">Indodax USDT/IDR · {clock(kursStatus.at)}</span>
+                        <span className="pcm-kurs-note">Indodax USDT/IDR · {clock(kursAt)}</span>
                     ))}
-                    {kursStatus.state === "loading" && <span className="pcm-kurs-note">Memuat kurs live…</span>}
-                    {kursStatus.state === "error" && (
-                        <span className="pcm-kurs-note err" role="alert">Kurs live gagal dimuat, pakai angka terakhir{kursStatus.error ? ` (${kursStatus.error})` : ""}</span>
+                    {kursState === "loading" && <span className="pcm-kurs-note">Memuat kurs live…</span>}
+                    {kursState === "error" && (
+                        <span className="pcm-kurs-note err" role="alert">Kurs live gagal dimuat, pakai angka terakhir{kursError ? ` (${kursError})` : ""}</span>
                     )}
                 </div>
                 <div className="pcm-actions">

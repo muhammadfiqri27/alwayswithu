@@ -8,14 +8,15 @@ import { routeHref, useHashRoute } from "../../hooks/useHashRoute";
 import { useAuth } from "../auth/authContext";
 import PairSearch from "../pair-search/PairSearch";
 import BtcPriceChip from "../price-chip/BtcPriceChip";
+import CurrencyToggle from "../currency-toggle/CurrencyToggle";
+import { useCurrency } from "../../currency/useCurrency";
 
 function Navbar() {
 
     const { portfolio } = useSelector((state: RootState) => state.ws);
     const equity = parseFloat(portfolio?.combinedEquityUsd ?? portfolio?.totalEq ?? "");
-    const navBalance = Number.isFinite(equity)
-        ? `$${equity.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-        : "—";
+    const { fmt } = useCurrency();
+    const navBalance = Number.isFinite(equity) ? fmt(equity) : "—";
     const route = useHashRoute();
     const { username, logout } = useAuth();
 
@@ -60,6 +61,7 @@ function Navbar() {
                 </div>
 
                 <div className="nav-icons">
+                    <CurrencyToggle />
                     <ThemeToggle />
                     <div className="avatar" title={username ?? ""}>{(username ?? "?").slice(0, 2).toUpperCase()}</div>
                     <button type="button" className="nav-icon nav-logout" title="Logout" aria-label="Logout" onClick={() => { void logout(); }}>

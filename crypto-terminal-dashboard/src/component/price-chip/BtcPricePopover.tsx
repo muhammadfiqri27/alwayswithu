@@ -7,6 +7,7 @@ import type { CandleDto, FundingRateDto, TickerDto } from "../../services/types"
 import { setPairFilter } from "../../store/slices/PairFilterSlice";
 import { matchesPair, toPair } from "../../utils/pair";
 import { compactUsd, countdown, num, plain, signedPct, usd } from "./priceFormat";
+import { useCurrency } from "../../currency/useCurrency";
 
 interface Props {
     ticker: TickerDto | null;
@@ -46,6 +47,7 @@ function useSpark(candles: CandleDto[], last: number | null, high: number | null
 }
 
 export default function BtcPricePopover({ ticker, onClose }: Props) {
+    const { fmt } = useCurrency();
     const dispatch = useDispatch<AppDispatch>();
     const positions = useSelector((s: RootState) => s.ws.activePositions);
 
@@ -178,7 +180,7 @@ export default function BtcPricePopover({ ticker, onClose }: Props) {
                         ? <span className={`pp-side ${posSide === "LONG" ? "long" : "short"}`}>{posSide === "LONG" ? "▲ LONG" : "▼ SHORT"}</span>
                         : <span className="pp-side">{btcPositions.length} posisi</span>}
                     <span>Posisi BTC di wallet aktif</span>
-                    <b className={posUpl < 0 ? "neg" : "pos"}>{posUpl < 0 ? "−" : "+"}{usd(Math.abs(posUpl))}</b>
+                    <b className={posUpl < 0 ? "neg" : "pos"}>{posUpl < 0 ? "−" : "+"}{fmt(Math.abs(posUpl))}</b>
                 </div>
             )}
 

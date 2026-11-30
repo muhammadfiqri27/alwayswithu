@@ -13,8 +13,8 @@ Semua angka berasal dari OKX (lewat Worker), kecuali Macro Calendar yang berasal
 | --- | --- |
 | **Terminal → Ringkasan** | Portfolio overview (equity, unrealized/realized PnL, ROI, margin), Goal progress, Realized PnL curve, PnL calendar, Trading statistics |
 | **Terminal → Posisi** | Account risk (margin utilization, jarak ke likuidasi), Open positions, Active orders, Recent activity, Macro calendar |
-| **Terminal → Riwayat** | Trading history (filter Profit/Loss/Long/Short, detail per trade, share card) |
-| **Kalkulator** | Hitung size/margin/SL/TP dari modal & risiko, dengan saldo dan harga live; kurs USDT/IDR ikut Indodax lewat Worker (toggle "Kurs live", mengetik kurs sendiri mematikannya); salin ringkasan. Di sebelahnya **Trading Journal** (kartu posisi tertutup + ringkasan win rate/net PnL, tap kartu untuk share card), lalu Open positions, Active orders, dan Account risk |
+| **Terminal → Riwayat** | **Trading Journal** (kartu posisi tertutup + ringkasan win rate/net PnL, tap kartu untuk share card), lalu Trading history (filter Profit/Loss/Long/Short, detail per trade, share card) |
+| **Kalkulator** | Hitung size/margin/SL/TP dari modal & risiko, dengan saldo dan harga live; kurs USDT/IDR ikut Indodax lewat Worker (toggle "Kurs live", mengetik kurs sendiri mematikannya); salin ringkasan. Halaman ini cuma kalkulator; posisi, order, risk, dan jurnal ada di tab Terminal |
 | **Navbar** | Harga BTC live, wallet switcher (multi sub-akun), saldo, pencarian/filter pair, tema gelap/terang |
 
 Catatan data:

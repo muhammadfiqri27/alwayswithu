@@ -1,0 +1,30 @@
+.currency-toggle {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 999px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+
+    button {
+        appearance: none;
+        border: none;
+        background: none;
+        color: var(--text3, var(--text2));
+        font: inherit;
+        font-size: 10.5px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        line-height: 1;
+        padding: 5px 9px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: background-color var(--transition), color var(--transition);
+
+        &:hover { color: var(--text1); }
+        &:focus-visible { outline: none; box-shadow: var(--ring); }
+        &.active { background: var(--green-dim); color: var(--green); }
+    }
+
+    &.has-error { border-color: var(--red); }
+}

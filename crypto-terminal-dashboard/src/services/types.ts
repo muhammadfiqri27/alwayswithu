@@ -44,6 +44,12 @@ export interface KursDto {
     at: number;
 }
 
+export interface CurrencyDto {
+    currency: "idr" | "usd";
+    /** false = the Worker has no owner configured, so the choice only lives in this browser. */
+    synced: boolean;
+}
+
 export interface TickerDto {
     instId?: string;
     last?: string;

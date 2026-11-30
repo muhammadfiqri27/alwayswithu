@@ -10,6 +10,7 @@ import {
     liqProgressPctOf,
     MARGIN_LABEL,
 } from "../../utils/riskTiers";
+import { useCurrency } from "../../currency/useCurrency";
 import "../../style/AccountRiskSummary.scss";
 
 interface RiskRow {
@@ -25,6 +26,7 @@ interface RiskRow {
 }
 
 function AccountRiskSummary() {
+    const { fmt } = useCurrency();
     const activePositions = useSelector((state: RootState) => state.ws.activePositions);
     const balanceData = useSelector((state: RootState) => state.ws.balanceData);
 
@@ -107,8 +109,8 @@ function AccountRiskSummary() {
                 </div>
                 {marginInfo && (
                     <div className="rs-margin-sub">
-                        ${marginInfo.usedMargin.toLocaleString("en-US", { maximumFractionDigits: 2 })} locked
-                        of ${marginInfo.eqUsd.toLocaleString("en-US", { maximumFractionDigits: 2 })} equity
+                        {fmt(marginInfo.usedMargin)} locked
+                        of {fmt(marginInfo.eqUsd)} equity
                     </div>
                 )}
             </div>

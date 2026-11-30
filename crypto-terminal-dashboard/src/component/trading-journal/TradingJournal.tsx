@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../store";
 import { fetchClosePosition } from "../../store/slices/WebSocketSlice";
@@ -7,6 +7,7 @@ import renderCoinSvg from "../render-coin/RenderCoin";
 import PairFilterChip from "../pair-search/PairFilterChip";
 import { matchesPair } from "../../utils/pair";
 import { fmtDur, fmtPx, fmtStamp, fmtUsdAbs, mapClosedTrade, toShareCardData, type ClosedTrade } from "../../utils/closedTrades";
+import { useCurrency } from "../../currency/useCurrency";
 import "../../style/TradingJournal.scss";
 
 /** Same key as ShareCard, so "hide amounts" is one setting for the cards and the share image. */
@@ -29,8 +30,8 @@ const readHide = () => {
 const sign = (n: number) => (n > 0 ? "+" : n < 0 ? "−" : "");
 const tone = (n: number) => (n > 0 ? "tj-up" : n < 0 ? "tj-down" : "");
 const fmtPct = (n: number) => `${sign(n)}${Math.abs(n).toFixed(2)}%`;
-/** Signed amount without the "$" (the unit is shown next to it as "USDT"). */
-const fmtUsd = (n: number) => `${sign(n)}${fmtUsdAbs(n).slice(1)}`;
+/** Signed amount in the display currency (the symbol is part of fmtUsdAbs). */
+const fmtUsd = (n: number) => `${sign(n)}${fmtUsdAbs(n)}`;
 
 /** Totals of the trades currently shown (after the filters). */
 function summarize(trades: ClosedTrade[]) {
@@ -56,12 +57,7 @@ function summarize(trades: ClosedTrade[]) {
  */
 export default function TradingJournal() {
     const dispatch = useDispatch<AppDispatch>();
-
-    // The Calculator tab does not bootstrap the Terminal's data, so load the closed positions here.
-    // The page is keyed by wallet (App.tsx), so this also runs again after a wallet switch.
-    useEffect(() => {
-        void dispatch(fetchClosePosition());
-    }, [dispatch]);
+    useCurrency(); // re-render when the display currency or rate changes
 
     const history = useSelector((s: RootState) => s.ws.closedPositionsHistory);
     const historyLoading = useSelector((s: RootState) => s.ws.closedHistoryLoading);
@@ -145,7 +141,7 @@ export default function TradingJournal() {
                         </select>
                     </label>
                     <button type="button" className={`tj-btn ${hide ? "on" : ""}`} onClick={toggleHide} aria-pressed={hide}
-                            title="Sembunyikan nominal USDT (juga di gambar share)">
+                            title="Sembunyikan nominal uang (juga di gambar share)">
                         {hide ? "$ disembunyikan" : "Sembunyikan $"}
                     </button>
                     <span className="tj-arrows">
@@ -160,7 +156,7 @@ export default function TradingJournal() {
                     <div>
                         <dt>Net PnL</dt>
                         <dd className={hide ? "" : tone(stats.net)}>
-                            {hide ? <span aria-label="disembunyikan">••••</span> : <>{fmtUsd(stats.net)}<small>USDT</small></>}
+                            {hide ? <span aria-label="disembunyikan">••••</span> : <>{fmtUsd(stats.net)}</>}
                         </dd>
                     </div>
                     <div>
@@ -231,6 +227,7 @@ function JournalCard({ t, hide, walletLabel, onOpen }: {
     walletLabel?: string;
     onOpen: () => void;
 }) {
+    useCurrency();
     const result = t.pnl > 0 ? "win" : t.pnl < 0 ? "loss" : "flat";
     const dir = tone(t.pnl);
     const pct = fmtPct(t.pnlPct);
@@ -239,7 +236,7 @@ function JournalCard({ t, hide, walletLabel, onOpen }: {
         <div role="listitem" className={`tj-card ${result}`}>
             {/* Stretched button: the whole card is tappable while the card body stays valid markup. */}
             <button type="button" className="tj-hit" onClick={onOpen}
-                    aria-label={`${t.coin}USDT ${t.isLong ? "long" : "short"} ${t.lev}x, ${hide ? pct : `${usd} USDT, ${pct}`}. Buka kartu share`} />
+                    aria-label={`${t.coin}USDT ${t.isLong ? "long" : "short"} ${t.lev}x, ${hide ? pct : `${usd}, ${pct}`}. Buka kartu share`} />
             <span className="tj-ghost" aria-hidden="true"><CoinGhostMark symbol={t.coin} /></span>
 
             <span className="tj-card-top">
@@ -263,7 +260,7 @@ function JournalCard({ t, hide, walletLabel, onOpen }: {
                 <span className={`tj-pnl ${dir}`}>{pct}</span>
             ) : (
                 <>
-                    <span className={`tj-pnl ${dir}`}>{usd}<small>USDT</small></span>
+                    <span className={`tj-pnl ${dir}`}>{usd}</span>
                     <span className={`tj-pct ${dir}`}>{pct}</span>
                 </>
             )}

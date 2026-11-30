@@ -7,9 +7,11 @@ import { progressTierOf } from '../../utils/riskTiers';
 import ShareCard, { type ShareCardData } from '../share-card/ShareCard';
 import PairFilterChip from '../pair-search/PairFilterChip';
 import { matchesPair } from '../../utils/pair';
+import { useCurrency } from '../../currency/useCurrency';
 import '../../style/OpenPosition.scss';
 
 const OpenPositions: React.FC = () => {
+    const { fmt } = useCurrency();
     const allPositions = useSelector((state: RootState) => state.ws.activePositions);
     const pairFilter = useSelector((state: RootState) => state.pairFilter.pair);
     const activePositions = (allPositions || []).filter((p: { instId?: string } | null) => matchesPair(p?.instId, pairFilter));
@@ -53,7 +55,7 @@ const OpenPositions: React.FC = () => {
                     <div className="card-track">
                         {activePositions.map((rawPos: any) => {
                             const pos = mapOkxPosition(rawPos);
-                            const pnlNum = parseFloat(pos.pnl.replace(/[^0-9.-]+/g, ""));
+                            const pnlNum = pos.pnlUsd;
                             const isProfit = pnlNum >= 0;
                             // Leverage-normalized: how far the mark has traveled from
                             // entry toward liq, not raw price-distance (that alone just
@@ -90,13 +92,13 @@ const OpenPositions: React.FC = () => {
                                                         marginType: pos.type,
                                                         status: 'OPEN',
                                                         pnlPct: pos.pnlPct,
-                                                        pnlUsd: pos.pnl,
+                                                        pnlUsd: fmt(pos.pnlUsd),
                                                         entryPrice: pos.entryPrice,
                                                         exitLabel: 'Mark price',
                                                         exitPrice: pos.markPrice,
                                                         stats: [
-                                                            { label: 'Margin', value: pos.margin, sensitive: true },
-                                                            { label: 'Size', value: `${pos.size} USD`, sensitive: true },
+                                                            { label: 'Margin', value: fmt(pos.marginUsd), sensitive: true },
+                                                            { label: 'Size', value: fmt(pos.notionalUsd), sensitive: true },
                                                             { label: 'Liq. price', value: pos.liqPrice },
                                                         ],
                                                     });
@@ -105,7 +107,7 @@ const OpenPositions: React.FC = () => {
                                                 ⤴
                                             </button>
                                             <div className="header-bottom-pnl">
-                                                <div className={`pnl-val ${isProfit ? 'green' : 'red'}`}>{pos.pnl}</div>
+                                                <div className={`pnl-val ${isProfit ? 'green' : 'red'}`}>{fmt(pos.pnlUsd)}</div>
                                                 <div className={`pnl-pct ${isProfit ? 'green' : 'red'}`}>{pos.pnlPct.toFixed(2)}% ROE</div>
                                             </div>
                                         </div>
@@ -115,8 +117,8 @@ const OpenPositions: React.FC = () => {
                                         <div className="price-box"><div className="price-lbl">Mark</div><div className="price-val" style={{ color: isProfit ? '#10b981' : '#ef4444' }}>{pos.markPrice}</div></div>
                                     </div>
                                     <div className="stats-grid">
-                                        <div className="stat-box"><div className="stat-lbl">Margin</div><div className="stat-val blue">{pos.margin}</div></div>
-                                        <div className="stat-box"><div className="stat-lbl">Size</div><div className="stat-val">{pos.size} USD</div></div>
+                                        <div className="stat-box"><div className="stat-lbl">Margin</div><div className="stat-val blue">{fmt(pos.marginUsd)}</div></div>
+                                        <div className="stat-box"><div className="stat-lbl">Size</div><div className="stat-val">{fmt(pos.notionalUsd)}</div></div>
                                         <div className="stat-box"><div className="stat-lbl">Liq.</div><div className="stat-val liq-warn">{pos.liqPrice}</div></div>
                                     </div>
 

@@ -5,6 +5,7 @@ import { useHashRoute } from './hooks/useHashRoute';
 import MyPortfolio from './component/my-portfolio/MyPortfolio';
 import CalculatorPage from './component/calculator-page/CalculatorPage';
 import AuthGate from './component/auth/AuthGate';
+import CurrencyProvider from './currency/CurrencyProvider';
 
 function Routes() {
     const route = useHashRoute();
@@ -19,9 +20,11 @@ function App() {
     return (
         <ThemeProvider>
             <AuthGate>
-                <Provider store={store}>
-                    <Routes />
-                </Provider>
+                <CurrencyProvider>
+                    <Provider store={store}>
+                        <Routes />
+                    </Provider>
+                </CurrencyProvider>
             </AuthGate>
         </ThemeProvider>
     );

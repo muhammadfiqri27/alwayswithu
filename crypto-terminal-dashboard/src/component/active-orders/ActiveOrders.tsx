@@ -6,6 +6,7 @@ import renderCoinSvg from '../render-coin/RenderCoin';
 import { mapOkxOrder, type Order, type OrderType } from "../../utils/okxMappers";
 import { matchesPair } from "../../utils/pair";
 import PairFilterChip from "../pair-search/PairFilterChip";
+import { useCurrency } from "../../currency/useCurrency";
 
 interface OrderConfig {
     label: string;
@@ -52,6 +53,7 @@ interface OrderCardProps {
 
 /** Read-only card: orders can only be placed, changed or cancelled in OKX itself. */
 function OrderCard({ order }: OrderCardProps) {
+    const { fmt } = useCurrency();
     const cfg = ORDER_CONFIG[order.type] || {
         label: "Unknown",
         accentColor: "#64748b",
@@ -99,7 +101,7 @@ function OrderCard({ order }: OrderCardProps) {
                 </div>
                 <div className="stat-box">
                     <div className="stat-lbl">Amount</div>
-                    <div className="stat-val">{order.tpAmountUsdt || "$0.00"}</div>
+                    <div className="stat-val">{fmt(order.tpAmountUsdtValue ?? 0)}</div>
                 </div>
             </div>
         </div>

@@ -6,6 +6,7 @@ import PortfolioOverview from '../portfolio-overview/PortfolioOverview';
 import Navbar from '../navbar/NavBar';
 import "../../style/MyPortfolio.scss";
 import TradingHistoryList from "../trading-history/TradingHistoryList"
+import TradingJournal from "../trading-journal/TradingJournal";
 import OpenPosition from "../open-position/OpenPosition"
 import ActiveOrders from "../active-orders/ActiveOrders";
 import TriggeredFeed from "../triggered-feed/TriggeredFeed";
@@ -63,6 +64,7 @@ function MyPortfolio() {
                 </div>
 
                 <div className="col col-center">
+                    <TradingJournal />
                     <TradingHistoryList />
                 </div>
 

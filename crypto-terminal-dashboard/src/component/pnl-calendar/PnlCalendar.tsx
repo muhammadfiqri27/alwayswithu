@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../store";
+import { useCurrency } from "../../currency/useCurrency";
+import { showsIdr } from "../../currency/format";
 import "../../style/PnlCalendar.scss";
 
 const WEEKDAY_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -33,6 +35,8 @@ interface DayAgg {
 }
 
 function PnlCalendar() {
+    const { fmt, money } = useCurrency();
+    const idr = showsIdr(money);
     // Closed positions of the active wallet, straight from OKX positions-history.
     const closedPositionsHistory = useSelector((state: RootState) => state.ws.closedPositionsHistory);
     const [viewDate, setViewDate] = useState(() => new Date());
@@ -95,8 +99,7 @@ function PnlCalendar() {
     // fragment sekali biar nggak dobel logic format angka.
     const totalBadge = (
         <span className={`pnlcal-total ${monthTotal >= 0 ? "g" : "r"}`}>
-            {monthTotal >= 0 ? "+" : "-"}$
-            {Math.abs(monthTotal).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            {fmt(monthTotal, { sign: true })}
         </span>
     );
 
@@ -151,14 +154,14 @@ function PnlCalendar() {
                             style={bg ? { backgroundColor: bg } : undefined}
                             title={
                                 agg
-                                    ? `${key} · ${agg.count} trade${agg.count === 1 ? "" : "s"} · ${agg.pnl >= 0 ? "+" : "-"}$${Math.abs(agg.pnl).toFixed(2)}`
+                                    ? `${key} · ${agg.count} trade${agg.count === 1 ? "" : "s"} · ${fmt(agg.pnl, { sign: true })}`
                                     : key
                             }
                         >
                             <span className="pnlcal-daynum">{d}</span>
                             {agg && (
                                 <span className={`pnlcal-daypnl ${agg.pnl >= 0 ? "g" : "r"}`}>
-                                    {agg.pnl >= 0 ? "+" : "-"}${Math.abs(agg.pnl).toFixed(agg.pnl >= 100 || agg.pnl <= -100 ? 0 : 2)}
+                                    {idr ? fmt(agg.pnl, { sign: true, compact: true }) : fmt(agg.pnl, { sign: true, digits: Math.abs(agg.pnl) >= 100 ? 0 : 2 })}
                                 </span>
                             )}
                         </div>

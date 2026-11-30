@@ -5,6 +5,7 @@ import type {
     CandleDto,
     FundingBalanceDto,
     FundingRateDto,
+    CurrencyDto,
     KursDto,
     MacroCalendarResponseDto,
     OrderDto,
@@ -62,6 +63,12 @@ export const api = {
 
     // exchange rate (USDT → IDR), read-only, not wallet-scoped
     getKurs: () => request<KursDto>("/api/kurs"),
+
+    // display currency (IDR/USD), shared with the Telegram bot. Setting it is a display preference stored in the
+    // Worker's KV; it is not an OKX write.
+    getCurrency: () => request<CurrencyDto>("/api/currency"),
+    setCurrency: (currency: "idr" | "usd") =>
+        request<CurrencyDto>("/api/currency", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ currency }) }),
 
     // market
     getTicker: (instId = APP_CONFIG.defaultInstId, walletIndex?: number) =>

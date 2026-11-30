@@ -51,6 +51,8 @@ export interface Order {
     marginMode: string; // "ISOLATED" or "CROSS"
     positionSide: "LONG" | "SHORT";
     tpAmountUsdt?: string | null;
+    /** Same amount as a number (USDT), so it can be shown in the display currency. */
+    tpAmountUsdtValue?: number | null;
 }
 
 export interface Position {
@@ -73,6 +75,10 @@ export interface Position {
     liqDistancePct: number;
     /** ROE-based bar width, e.g. "42%" (legacy visual). */
     barWidth?: string;
+    /** Money fields as numbers (USDT), so they can be shown in the display currency. */
+    pnlUsd: number;
+    marginUsd: number;
+    notionalUsd: number;
 }
 
 export function mapOkxOrder(raw: OkxRawFields): Order {
@@ -116,6 +122,7 @@ export function mapOkxOrder(raw: OkxRawFields): Order {
     // multiplier. OKX doesn't return the multiplier on the order payload
     // itself, so a small per-symbol lookup is used here as an approximation.
     let tpAmountUsdtStr: string | null = null;
+    let tpAmountUsdtValue: number | null = null;
     if (!isNaN(numericPrice)) {
         const orderSz = parseFloat(raw.sz || "0");
         let contractMultiplier = 1;
@@ -129,6 +136,7 @@ export function mapOkxOrder(raw: OkxRawFields): Order {
             }
         }
         const totalUsdtValue = numericPrice * orderSz * contractMultiplier;
+        tpAmountUsdtValue = Number.isFinite(totalUsdtValue) ? totalUsdtValue : null;
         tpAmountUsdtStr = "$" + totalUsdtValue.toLocaleString(undefined, {
             minimumFractionDigits: 2,
             maximumFractionDigits: 2,
@@ -151,6 +159,7 @@ export function mapOkxOrder(raw: OkxRawFields): Order {
         marginMode: raw.tdMode ? raw.tdMode.toUpperCase() : "ISOLATED",
         positionSide: isLong ? "LONG" : "SHORT",
         tpAmountUsdt: tpAmountUsdtStr,
+        tpAmountUsdtValue,
     };
 }
 
@@ -199,5 +208,8 @@ export function mapOkxPosition(data: OkxRawFields): Position {
         liqProgressPct,
         liqDistancePct,
         barWidth: Math.min(Math.abs(roe), 100) + "%",
+        pnlUsd: Number.isFinite(pnl) ? pnl : 0,
+        marginUsd: parseFloat(data.margin || "0") || 0,
+        notionalUsd: parseFloat(data.notionalUsd || "0") || 0,
     };
 }

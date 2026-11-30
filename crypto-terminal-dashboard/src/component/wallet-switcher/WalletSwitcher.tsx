@@ -7,17 +7,12 @@ import { setWalletIndex } from "../../services/walletState";
 import { api } from "../../services/apiClient";
 import type { PortfolioSummaryDto } from "../../services/types";
 import { walletColor, walletInitials } from "./walletColors";
+import { useCurrency } from "../../currency/useCurrency";
 import "../../style/WalletSwitcher.scss";
 
 const num = (v?: string | null) => {
     const n = v == null ? NaN : parseFloat(v);
     return Number.isFinite(n) ? n : null;
-};
-
-const usd = (v: number | null, sign = false) => {
-    if (v === null) return "—";
-    const s = v < 0 ? "-" : sign && v > 0 ? "+" : "";
-    return `${s}$${Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 };
 
 const equityOf = (s?: PortfolioSummaryDto) => num(s?.combinedEquityUsd) ?? num(s?.totalEq);
@@ -30,6 +25,8 @@ const equityOf = (s?: PortfolioSummaryDto) => num(s?.combinedEquityUsd) ?? num(s
  */
 export default function WalletSwitcher() {
     const dispatch = useDispatch<AppDispatch>();
+    const { fmt } = useCurrency();
+    const usd = (v: number | null, sign = false) => (v === null ? "—" : fmt(v, { sign }));
     const { wallets, selectedIndex, error } = useSelector((s: RootState) => s.wallet);
 
     const [isOpen, setIsOpen] = useState(false);

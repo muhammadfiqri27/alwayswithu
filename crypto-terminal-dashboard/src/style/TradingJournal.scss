@@ -21,6 +21,9 @@ $tj-card-h: 252px;
 
 // ---- header ---------------------------------------------------------------------
 
+// On the Terminal's Riwayat column it sits above the history list, which has its own 10px padding.
+.col-center > .tj { margin: 10px 10px 0; }
+
 .tj-head {
     display: flex;
     align-items: center;

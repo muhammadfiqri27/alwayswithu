@@ -1,4 +1,6 @@
 import type { ShareCardData } from "../component/share-card/ShareCard";
+import { getMoney } from "../currency/currencyStore";
+import { fmtMoney, showsIdr } from "../currency/format";
 
 /**
  * One closed OKX position (positions-history row) reduced to what the
@@ -66,8 +68,11 @@ export function mapClosedTrade(t: Raw, idx: number): ClosedTrade {
     };
 }
 
-export const fmtUsdAbs = (v: number, d = 2) =>
-    "$" + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+/** Magnitude of a USD/USDT amount in the display currency (IDR or USD). The sign is added by the caller. */
+export const fmtUsdAbs = (v: number, d = 2) => {
+    const m = getMoney();
+    return fmtMoney(v, m, { abs: true, ...(showsIdr(m) ? {} : { digits: d }) });
+};
 
 /** Prices keep precision for low-priced coins (DOGE 0.094309, BTC 82,750.80). */
 export const fmtPx = (v: number) => {
