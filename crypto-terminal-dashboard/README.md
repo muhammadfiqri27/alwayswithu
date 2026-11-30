@@ -91,6 +91,15 @@ Routing memakai hash (`#/calc`), jadi tidak perlu rewrite/404 fallback di Pages.
 - ≤ 900px: satu kolom dengan tab **Ringkasan / Posisi / Riwayat** yang menempel di atas saat scroll. Semua tab tetap termuat, jadi polling dan baris yang sedang dibuka tidak hilang saat pindah tab.
 - Navbar menyempit bertahap (≤ 1100, ≤ 900, ≤ 560px) dan popup BTC/wallet dipaku ke tepi layar agar tidak keluar dari layar.
 
+## Install di HP (PWA)
+
+Dashboard bisa dipasang ke layar utama dan terbuka layar penuh seperti aplikasi.
+
+- **Android (Chrome):** buka dashboard, menu ⋮, lalu **Instal aplikasi** (atau Tambahkan ke layar utama).
+- **iPhone (Safari):** buka dashboard, tombol Bagikan, lalu **Tambah ke Layar Utama**.
+
+File yang terlibat: `public/manifest.webmanifest`, `public/icons/*` (dari logo di share card), `public/sw.js`, dan registrasinya di `src/main.tsx` (hanya build produksi). Service worker hanya menyimpan kerangka aplikasi (HTML, JS/CSS ber-hash, ikon) supaya cepat dibuka. Offline hanya kerangka yang tampil; data tetap live dari Worker. Setelah deploy baru, halaman memuat versi terbaru (HTML diambil dari jaringan dulu). Untuk membuang cache lama, naikkan `VERSION` di `public/sw.js`.
+
 ## Pertimbangan keamanan
 
 - **Tidak ada secret di klien.** Bundle hanya berisi URL Worker. Jangan commit `.env`, `.dev.vars`, screenshot yang menampilkan saldo, atau data jurnal ke repo publik.
@@ -100,6 +109,7 @@ Routing memakai hash (`#/calc`), jadi tidak perlu rewrite/404 fallback di Pages.
 - **CORS dikunci** ke `DASH_ALLOWED_ORIGINS`. CORS bukan autentikasi; token tetap wajib di setiap request.
 - **Halaman Pages itu publik** (siapa pun bisa membuka UI-nya), tetapi data akun hanya bisa diambil setelah login.
 - **Permintaan ke pihak ketiga dari browser:** Google Fonts, ikon koin (jsDelivr, CoinCap, CryptoIcons, pencarian CoinGecko), dan `wsrv.nl` untuk share card. Yang terkirim hanya simbol koin dan IP browser, tidak ada data akun.
+- **Service worker tidak menyentuh data:** hanya GET same-origin di bawah path aplikasi; request ke Worker/OKX (lintas origin), request ber-`Authorization`, dan path `/api/` tidak di-cache. Saldo, posisi, dan token login tidak pernah masuk cache.
 - **Batasan yang diketahui:** GitHub Pages tidak bisa mengirim header keamanan (CSP, `frame-ancestors`). Bila perlu, tambahkan `<meta http-equiv="Content-Security-Policy">` di `index.html` setelah menguji ikon koin dan share card.
 - **Share card** punya opsi sembunyikan nominal. Cek dulu sebelum membagikan gambarnya.
 
