@@ -200,7 +200,8 @@ const ShareCard: React.FC<ShareCardProps> = ({ data, onClose }) => {
 
         try {
             return await html2canvas(cardRef.current, {
-                backgroundColor: '#08090d',
+                // Corners outside the rounded card: match the active theme so the exported PNG has no dark frame.
+                backgroundColor: document.documentElement.getAttribute('data-theme') === 'light' ? '#eef0f5' : '#08090d',
                 scale: 2,
                 useCORS: true,
             });

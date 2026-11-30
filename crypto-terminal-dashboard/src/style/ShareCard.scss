@@ -55,16 +55,28 @@
     }
 }
 
+// The card follows the app theme. It is also the exported PNG (rendered from this same DOM), so the saved
+// image matches what is on screen. Dark is the default; the light palette is below.
 .share-card {
+    --sc-bg: #0b0d13;
+    --sc-hi: rgba(255, 255, 255, 0.04);
+    --sc-grid: rgba(255, 255, 255, 0.025);
+    --sc-line: rgba(255, 255, 255, 0.06);
+    --sc-tile: rgba(255, 255, 255, 0.03);
+    --sc-up: #00c076;
+    --sc-down: #f5384e;
+    --sc-up-text: #4ee6a0;
+    --sc-down-text: #ff8a97;
+
     width: 320px;
     max-width: calc(100vw - 32px);
-    background: #0b0d13;
+    background: var(--sc-bg);
     border: 1px solid var(--border2);
     border-radius: 20px;
     padding: 22px 20px 18px;
     box-shadow:
         0 28px 64px rgba(0, 0, 0, 0.6),
-        inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        inset 0 1px 0 var(--sc-hi);
     position: relative;
     overflow: hidden;
     font-family: var(--font-mono);
@@ -77,8 +89,8 @@
         position: absolute;
         inset: 0;
         background-image:
-            repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 1px, transparent 1px, transparent 28px),
-            repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 1px, transparent 1px, transparent 28px);
+            repeating-linear-gradient(0deg, var(--sc-grid) 0px, var(--sc-grid) 1px, transparent 1px, transparent 28px),
+            repeating-linear-gradient(90deg, var(--sc-grid) 0px, var(--sc-grid) 1px, transparent 1px, transparent 28px);
         pointer-events: none;
         z-index: 1;
     }
@@ -122,6 +134,21 @@
     height: 100%;
 }
 
+[data-theme="light"] .share-card {
+    --sc-bg: #fbfbfe;
+    --sc-hi: rgba(255, 255, 255, 0.9);
+    --sc-grid: rgba(16, 17, 20, 0.035);
+    --sc-line: rgba(16, 17, 20, 0.08);
+    --sc-tile: rgba(16, 17, 20, 0.035);
+    --sc-up: #04945e;
+    --sc-down: #d81b3f;
+    --sc-up-text: #04945e;
+    --sc-down-text: #d81b3f;
+}
+
+// The coin watermark is drawn in white; flip it so it shows on a light card.
+[data-theme="light"] .sc-watermark-svg { filter: invert(1); }
+
 .sc-content {
     position: relative;
     z-index: 2;
@@ -133,7 +160,7 @@
     gap: 10px;
     margin-bottom: 18px;
     padding-bottom: 14px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid var(--sc-line);
 }
 
 .sc-brand-name {
@@ -233,8 +260,8 @@
     padding: 4px 0;
     white-space: nowrap;
 
-    &.g { color: #4ee6a0; }
-    &.r { color: #ff8a97; }
+    &.g { color: var(--sc-up-text); }
+    &.r { color: var(--sc-down-text); }
 
     &.compact {
         font-size: 26px;
@@ -254,12 +281,12 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--sc-tile);
     border: 1px solid var(--border);
     border-radius: 12px;
     padding: 11px 12px;
     margin-bottom: 10px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    box-shadow: inset 0 1px 0 var(--sc-tile);
 }
 
 .sc-coin {
@@ -299,12 +326,12 @@
 
     &.lng {
         background: rgba(0, 192, 118, 0.15);
-        color: #00c076;
+        color: var(--sc-up);
     }
 
     &.sht {
         background: rgba(245, 56, 78, 0.15);
-        color: #f5384e;
+        color: var(--sc-down);
     }
 
     &.neutral {
@@ -325,7 +352,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--sc-tile);
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 9px 11px;
@@ -357,7 +384,7 @@
     display: flex;
     flex-direction: column;
     gap: 3px;
-    background: rgba(255, 255, 255, 0.03);
+    background: var(--sc-tile);
     border: 1px solid var(--border);
     border-radius: 10px;
     padding: 8px 9px;
@@ -385,7 +412,7 @@
     justify-content: space-between;
     align-items: center;
     padding-top: 12px;
-    border-top: 1px dashed rgba(255, 255, 255, 0.08);
+    border-top: 1px dashed var(--sc-line);
 }
 
 .sc-footer-lbl {
