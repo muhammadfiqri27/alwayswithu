@@ -67,10 +67,6 @@ function MyPortfolio() {
                 </div>
 
                 <div className="col col-right">
-                    <a className="card tp-cta" href="#/calc">
-                        <span><b>Kalkulator posisi</b><br /><span>Hitung size, SL dan TP sebelum order di OKX</span></span>
-                        <span aria-hidden="true">→</span>
-                    </a>
                     <AccountRiskSummary />
                     <OpenPosition />
                     <ActiveOrders />
