@@ -21,8 +21,8 @@ $tj-card-h: 252px;
 
 // ---- header ---------------------------------------------------------------------
 
-// On the Terminal's Riwayat column it sits above the history list, which has its own 10px padding.
-.col-center > .tj { margin: 10px 10px 0; }
+// On the Terminal's Riwayat column it sits below the history list, which has its own 10px padding.
+.col-center > .tj { margin: 0 10px 10px; }
 
 .tj-head {
     display: flex;
@@ -154,8 +154,8 @@ $tj-card-h: 252px;
     flex: 0 0 $tj-card-w;
     height: $tj-card-h;
     border-radius: 12px;
-    border: 1px solid #242a38;
-    background: linear-gradient(100deg, #0b0d13 30%, #151a26 50%, #0b0d13 70%) 0 0 / 200% 100%;
+    border: 1px solid var(--tj-line);
+    background: linear-gradient(100deg, var(--tj-bg) 30%, var(--tj-bg-hi) 50%, var(--tj-bg) 70%) 0 0 / 200% 100%;
     animation: tj-shimmer 1.4s linear infinite;
 }
 
@@ -195,9 +195,49 @@ $tj-card-h: 252px;
 
 // ---- card -----------------------------------------------------------------------
 
+// The cards follow the theme: dark palette by default, a light one under [data-theme="light"].
+// (The share-image modal is an exported PNG and stays dark on purpose.)
+.tj-card, .tj-skel {
+    --tj-bg: #0b0d13;
+    --tj-bg-hi: #151a26;
+    --tj-bg-foot: #0d0f16;
+    --tj-line: #242a38;
+    --tj-line2: #3a4256;
+    --tj-ink: #e8ecf5;
+    --tj-mute: #8a94ad;
+    --tj-up: #00c076;
+    --tj-down: #f5384e;
+    --tj-up-glow: rgba(0, 192, 118, 0.14);
+    --tj-down-glow: rgba(245, 56, 78, 0.14);
+    --tj-flat-glow: rgba(138, 148, 173, 0.1);
+    --tj-share: #9c6eff;
+    --tj-share-line: rgba(156, 110, 255, 0.4);
+}
+
+[data-theme="light"] .tj-card,
+[data-theme="light"] .tj-skel {
+    --tj-bg: #fbfbfe;
+    --tj-bg-hi: #eef0f6;
+    --tj-bg-foot: #f3f4f9;
+    --tj-line: #e1e3ec;
+    --tj-line2: #cdd1e0;
+    --tj-ink: #101114;
+    --tj-mute: #656b82;
+    --tj-up: #04945e;
+    --tj-down: #d81b3f;
+    --tj-up-glow: rgba(4, 148, 94, 0.12);
+    --tj-down-glow: rgba(216, 27, 63, 0.1);
+    --tj-flat-glow: rgba(101, 107, 130, 0.1);
+    --tj-share: #6d3fe0;
+    --tj-share-line: rgba(109, 63, 224, 0.4);
+}
+
+// The coin watermark is drawn in white; flip it so it still shows on a light card.
+[data-theme="light"] .tj-ghost svg { filter: invert(1); }
+
 .tj-card {
-    --tj-accent: #00c076;
-    --tj-glow: rgba(0, 192, 118, 0.14);
+    --tj-accent: var(--tj-up);
+    --tj-glow: var(--tj-up-glow);
 
     position: relative;
     flex: 0 0 $tj-card-w;
@@ -207,21 +247,21 @@ $tj-card-h: 252px;
     min-height: $tj-card-h;
     padding: 14px 14px 0;
     border-radius: 12px;
-    border: 1px solid #242a38;
-    background: radial-gradient(130% 70% at 100% 0%, var(--tj-glow), transparent 62%), #0b0d13;
+    border: 1px solid var(--tj-line);
+    background: radial-gradient(130% 70% at 100% 0%, var(--tj-glow), transparent 62%), var(--tj-bg);
     box-shadow: inset 0 2px 0 var(--tj-accent);
-    color: #e8ecf5;
+    color: var(--tj-ink);
     font-family: var(--font-mono);
     overflow: hidden;
     transition: border-color 0.15s ease, transform 0.15s ease;
 
-    &.loss { --tj-accent: #f5384e; --tj-glow: rgba(245, 56, 78, 0.14); }
-    &.flat { --tj-accent: #8a94ad; --tj-glow: rgba(138, 148, 173, 0.1); }
+    &.loss { --tj-accent: var(--tj-down); --tj-glow: var(--tj-down-glow); }
+    &.flat { --tj-accent: var(--tj-mute); --tj-glow: var(--tj-flat-glow); }
 
     &:focus-within { border-color: var(--purple); }
 
     @media (hover: hover) {
-        &:hover { border-color: #3a4256; transform: translateY(-2px); }
+        &:hover { border-color: var(--tj-line2); transform: translateY(-2px); }
     }
 }
 
@@ -262,9 +302,9 @@ $tj-card-h: 252px;
     flex-direction: column;
     gap: 1px;
     font-size: 9px;
-    color: #8a94ad;
+    color: var(--tj-mute);
 
-    b { font-size: 11px; color: #e8ecf5; }
+    b { font-size: 11px; color: var(--tj-ink); }
 }
 
 .tj-pair { display: block; margin-top: 20px; font-size: 13px; font-weight: 600; }
@@ -275,13 +315,13 @@ $tj-card-h: 252px;
     gap: 6px;
     margin-top: 4px;
     font-size: 9px;
-    color: #8a94ad;
+    color: var(--tj-mute);
 
-    .long { color: #00c076; font-weight: 700; }
-    .short { color: #f5384e; font-weight: 700; }
+    .long { color: var(--tj-up); font-weight: 700; }
+    .short { color: var(--tj-down); font-weight: 700; }
 }
 
-.tj-sep { width: 1px; height: 9px; background: #3a4256; }
+.tj-sep { width: 1px; height: 9px; background: var(--tj-line2); }
 
 .tj-pnl {
     display: block;
@@ -292,13 +332,13 @@ $tj-card-h: 252px;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
 
-    small { margin-left: 5px; font-size: 10px; font-weight: 700; letter-spacing: 0; color: #e8ecf5; }
+    small { margin-left: 5px; font-size: 10px; font-weight: 700; letter-spacing: 0; color: var(--tj-ink); }
 }
 
 .tj-pct { display: block; margin-top: 2px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
 
-.tj-pnl.tj-up, .tj-pct.tj-up { color: #00c076; }
-.tj-pnl.tj-down, .tj-pct.tj-down { color: #f5384e; }
+.tj-pnl.tj-up, .tj-pct.tj-up { color: var(--tj-up); }
+.tj-pnl.tj-down, .tj-pct.tj-down { color: var(--tj-down); }
 
 .tj-prices {
     display: grid;
@@ -309,7 +349,7 @@ $tj-card-h: 252px;
     font-variant-numeric: tabular-nums;
 
     span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-    small { font-size: 9px; color: #8a94ad; }
+    small { font-size: 9px; color: var(--tj-mute); }
 }
 
 .tj-foot {
@@ -318,8 +358,8 @@ $tj-card-h: 252px;
     display: flex;
     align-items: center;
     gap: 8px;
-    border-top: 1px solid #242a38;
-    background: #0d0f16;
+    border-top: 1px solid var(--tj-line);
+    background: var(--tj-bg-foot);
 }
 
 .tj-coin { flex-shrink: 0; display: flex; }
@@ -330,9 +370,9 @@ $tj-card-h: 252px;
     gap: 1px;
     min-width: 0;
     font-size: 9px;
-    color: #8a94ad;
+    color: var(--tj-mute);
 
-    b { font-size: 10px; color: #e8ecf5; }
+    b { font-size: 10px; color: var(--tj-ink); }
     span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
@@ -341,10 +381,10 @@ $tj-card-h: 252px;
     padding: 3px 7px;
     font-size: 9px;
     font-weight: 700;
-    color: #9c6eff;
+    color: var(--tj-share);
     white-space: nowrap;
     border-radius: 999px;
-    border: 1px solid rgba(156, 110, 255, 0.4);
+    border: 1px solid var(--tj-share-line);
 }
 
 // ---- small screens / touch --------------------------------------------------------

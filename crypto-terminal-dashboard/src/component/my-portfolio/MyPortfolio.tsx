@@ -64,8 +64,8 @@ function MyPortfolio() {
                 </div>
 
                 <div className="col col-center">
-                    <TradingJournal />
                     <TradingHistoryList />
+                    <TradingJournal />
                 </div>
 
                 <div className="col col-right">
