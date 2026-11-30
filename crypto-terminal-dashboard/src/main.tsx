@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import { watchForNewBuild } from './utils/updateCheck'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -16,5 +17,6 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {
       /* unsupported or blocked: no install prompt, nothing else changes */
     })
+    watchForNewBuild(import.meta.env.BASE_URL)
   })
 }

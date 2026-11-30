@@ -6,7 +6,7 @@
  *   - only GET responses from this site's own origin are cached.
  * So balances, positions and the login token never end up in the cache. Bump VERSION to purge it.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = `ctd-shell-${VERSION}`;
 const SCOPE = self.registration.scope; // e.g. https://user.github.io/alwayswithu/
 
@@ -51,7 +51,8 @@ self.addEventListener("fetch", (event) => {
   // Page loads: network first (a new deploy shows up right away), cached shell when offline.
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
+      // no-cache: revalidate with the server instead of trusting the browser's HTTP cache (GitHub Pages sends max-age=600).
+      fetch(request, { cache: "no-cache" })
         .then((response) => {
           event.waitUntil(put(SCOPE, response.clone()));
           return response;
