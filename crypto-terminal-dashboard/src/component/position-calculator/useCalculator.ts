@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../store";
 import { toPair } from "../../utils/pair";
+import { api } from "../../services/apiClient";
+import { DEFAULT_FEE, type FeeCost, type PositionTier } from "../../utils/okxFees";
 import { calcPosition, parseInput, type CalcOutcome, type CalcSide, type SlMode, type TpMode } from "./positionCalc";
 
 const STORAGE_KEY = "positionCalc.v1";
@@ -70,17 +72,38 @@ export function useCalculator() {
     const equity = form.syncEquity && hasLive ? liveEquity : parseInput(form.equity);
     const leverage = parseInput(form.leverage);
 
+    const pair = toPair(form.pair) ?? DEFAULT_PAIR;
+    const instId = `${pair}-SWAP`;
+    const walletIndex = useSelector((s: RootState) => s.wallet.selectedIndex);
+
+    // The wallet's own fee rates and OKX's margin tiers for this pair. Both are optional: until they
+    // arrive (or if they fail) the calculator uses OKX's regular-tier fee and the flat fallback MMR.
+    const [fees, setFees] = useState<{ cost: FeeCost; source: "okx" | "default" }>({ cost: DEFAULT_FEE, source: "default" });
+    const [tiers, setTiers] = useState<PositionTier[]>([]);
+    useEffect(() => {
+        let alive = true;
+        api.getFees(instId, walletIndex).then(
+            (f) => { if (alive) setFees({ cost: { maker: f.maker, taker: f.taker }, source: f.source }); },
+            () => { if (alive) setFees({ cost: DEFAULT_FEE, source: "default" }); },
+        );
+        api.getTiers(instId).then(
+            (t) => { if (alive) setTiers(t.tiers); },
+            () => { if (alive) setTiers([]); },
+        );
+        return () => { alive = false; };
+    }, [instId, walletIndex]);
+
     const outcome: CalcOutcome = useMemo(() => calcPosition({
         side: form.side, equity, riskPct: parseInput(form.risk), leverage, entry: parseInput(form.entry),
         slMode: form.slMode, multiple: parseInput(form.multiple), slPrice: parseInput(form.slPrice),
         tpMode: form.tpMode, tpPrice: parseInput(form.tpPrice), rr: parseInput(form.rr), mmr: MMR,
-    }), [form, equity, leverage]);
+        // Entry and the stop-out are taken as market (taker); a take profit is a limit order (maker).
+        fee: { entry: fees.cost.taker, sl: fees.cost.taker, tp: fees.cost.maker },
+        tiers,
+    }), [form, equity, leverage, fees, tiers]);
     const result = outcome.ok ? outcome.result : null;
 
-    const pair = toPair(form.pair) ?? DEFAULT_PAIR;
-    const instId = `${pair}-SWAP`;
-
-    return { form, set, update, reset, equity, liveEquity, hasLive, leverage, outcome, result, pair, instId };
+    return { form, set, update, reset, equity, liveEquity, hasLive, leverage, outcome, result, pair, instId, fees, tiersLoaded: tiers.length > 0 };
 }
 
 export type CalculatorModel = ReturnType<typeof useCalculator>;

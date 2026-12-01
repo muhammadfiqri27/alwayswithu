@@ -6,6 +6,8 @@ import type {
     FundingBalanceDto,
     FundingRateDto,
     CurrencyDto,
+    FeesDto,
+    TiersDto,
     KursDto,
     MacroCalendarResponseDto,
     OrderDto,
@@ -63,6 +65,11 @@ export const api = {
 
     // exchange rate (USDT → IDR), read-only, not wallet-scoped
     getKurs: () => request<KursDto>("/api/kurs"),
+    /** Fee rates of the wallet's account for a perpetual (read-only, cached by the Worker). */
+    getFees: (instId: string, walletIndex?: number) =>
+        request<FeesDto>(`/api/fees?${w(walletIndex)}&instId=${encodeURIComponent(instId)}`),
+    /** Maintenance-margin tiers for a perpetual (public). */
+    getTiers: (instId: string) => request<TiersDto>(`/api/tiers?instId=${encodeURIComponent(instId)}`),
 
     // display currency (IDR/USD), shared with the Telegram bot. Setting it is a display preference stored in the
     // Worker's KV; it is not an OKX write.

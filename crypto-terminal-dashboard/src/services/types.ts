@@ -63,6 +63,22 @@ export interface TickerDto {
 }
 
 /** One candle from GET /api/market/candles (oldest first). Prices are strings, ts is epoch ms. */
+/** GET /api/fees: this wallet's maker/taker cost for a USDT perpetual. source "default" = regular-tier fallback. */
+export interface FeesDto {
+    instId: string;
+    maker: number;
+    taker: number;
+    source: "okx" | "default";
+    error?: string;
+}
+
+/** GET /api/tiers: OKX maintenance-margin tiers for a pair (public). */
+export interface TiersDto {
+    instId: string;
+    tiers: { minSz: number; maxSz: number; mmr: number; maxLever: number }[];
+    source: "okx" | "none";
+}
+
 export interface CandleDto {
     ts: number;
     open: string;

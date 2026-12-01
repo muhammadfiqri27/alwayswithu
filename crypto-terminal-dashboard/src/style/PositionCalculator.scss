@@ -175,6 +175,9 @@
 .pcm-lines {
     display: flex;
     flex-direction: column;
+
+    // Secondary note after a value (MMR, tier source, fee source).
+    dd small { margin-left: 6px; font-size: 10px; font-weight: 400; color: var(--text3); }
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
 

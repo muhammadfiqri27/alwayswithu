@@ -273,10 +273,17 @@ function PositionCalculator({ model }: Props) {
                         </dl>
 
                         <dl className="pcm-lines">
-                            <div><dt>Rugi di SL</dt><dd className="neg">-{fmt(r.loss)}</dd></div>
-                            <div><dt>Untung di TP</dt><dd className="pos">+{fmt(r.gain)}</dd></div>
+                            <div><dt>Rugi di SL (sudah fee)</dt><dd className="neg">-{fmt(r.loss)}</dd></div>
+                            <div><dt>Untung di TP (setelah fee)</dt><dd className="pos">+{fmt(r.gain)}</dd></div>
                             <div><dt>R:R</dt><dd>{ratio(r.rr)}</dd></div>
-                            <div><dt>Perkiraan likuidasi</dt><dd>{price(r.liq)}</dd></div>
+                            <div title={model.tiersLoaded ? "Maintenance margin dari tier margin OKX untuk ukuran posisi ini." : "Tier OKX belum tersedia: pakai MMR 0,5% tetap."}>
+                                <dt>Likuidasi{model.tiersLoaded ? " (tier OKX)" : " (perkiraan)"}</dt>
+                                <dd>{price(r.liq)} <small>MMR {pct(r.mmr)}{r.maxLever ? ` · maks ${r.maxLever}×` : ""}</small></dd>
+                            </div>
+                            <div title={model.fees.source === "okx" ? "Tarif akun OKX untuk wallet ini." : "Tarif default OKX regular (akun belum terbaca)."}>
+                                <dt>Fee</dt>
+                                <dd>{pct(model.fees.cost.taker)} masuk &amp; SL · {pct(model.fees.cost.maker)} TP <small>{model.fees.source === "okx" ? "tarif akun" : "default regular"}</small></dd>
+                            </div>
                         </dl>
                     </>
                 )}
