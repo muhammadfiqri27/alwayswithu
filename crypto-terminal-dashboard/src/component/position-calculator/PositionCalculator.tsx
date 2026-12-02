@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../store";
 import { api } from "../../services/apiClient";
@@ -12,7 +12,10 @@ import "../../style/PositionCalculator.scss";
 
 const MULTIPLE_PRESETS = ["1", "1.5", "2", "3"];
 const RR_PRESETS = ["1.5", "2", "3"];
-const COMMON_PAIRS = ["BTC-USDT", "ETH-USDT", "SOL-USDT", "XRP-USDT", "DOGE-USDT"];
+const COMMON_PAIRS = [
+    "BTC-USDT", "ETH-USDT", "SOL-USDT", "XRP-USDT", "DOGE-USDT", "BNB-USDT", "ADA-USDT", "AVAX-USDT",
+    "LINK-USDT", "SUI-USDT", "TON-USDT", "LTC-USDT", "DOT-USDT", "PEPE-USDT", "HYPE-USDT", "NEAR-USDT",
+];
 
 /** Plain USD/USDT (the unit the exchange order form takes), regardless of the display currency. */
 const USD_CTX: MoneyCtx = { currency: "usd", kurs: null };
@@ -51,7 +54,26 @@ function PositionCalculator({ model }: Props) {
         }
     };
 
-    // Pairs seen in the wallet's own OKX data come first, then a few common ones.
+    // Dropdown: opening it (arrow button / focus) lists every suggestion; only once the user types
+    // does it filter, so the field holding "BTC-USDT" never hides the other pairs.
+    const pairListId = useId();
+    const [pairOpen, setPairOpen] = useState(false);
+    const [pairTyped, setPairTyped] = useState(false);
+    const [pairIdx, setPairIdx] = useState(0);
+    const closePairList = () => { setPairOpen(false); setPairTyped(false); };
+    const choosePair = (p: string) => { commitPair(p); closePairList(); };
+
+    // Every USDT perpetual OKX lists, fetched once. Failure just leaves the built-in list in place.
+    const [okxPairs, setOkxPairs] = useState<string[]>([]);
+    useEffect(() => {
+        let alive = true;
+        api.getPairs()
+            .then((r) => { if (alive && Array.isArray(r.pairs)) setOkxPairs(r.pairs.filter((p) => typeof p === "string")); })
+            .catch(() => { /* keep the fallback list */ });
+        return () => { alive = false; };
+    }, []);
+
+    // Pairs seen in the wallet's own OKX data come first, then OKX's full list.
     const { activePositions, activeOrders, closedPositionsHistory } = useSelector((s: RootState) => s.ws);
     const suggestions = useMemo(() => {
         const seen = new Set<string>();
@@ -64,9 +86,36 @@ function PositionCalculator({ model }: Props) {
         add(activePositions);
         add(activeOrders);
         add(closedPositionsHistory);
-        COMMON_PAIRS.forEach((p) => seen.add(p));
-        return [...seen].slice(0, 20);
-    }, [activePositions, activeOrders, closedPositionsHistory]);
+        // then every perpetual OKX lists (busiest first); the short built-in list only covers the case
+        // where that lookup has not arrived or failed.
+        (okxPairs.length ? okxPairs : COMMON_PAIRS).forEach((p) => seen.add(p));
+        return [...seen];
+    }, [activePositions, activeOrders, closedPositionsHistory, okxPairs]);
+
+    const pairOptions = useMemo(() => {
+        const q = pairDraft.trim().toUpperCase();
+        if (!pairTyped || !q) return suggestions;
+        const hits = suggestions.filter((p) => p.includes(q));
+        // names that start with the typed text first ("SO" -> SOL before DOGE-...), keeping volume order inside each group
+        return [...hits.filter((p) => p.startsWith(q)), ...hits.filter((p) => !p.startsWith(q))];
+    }, [suggestions, pairDraft, pairTyped]);
+    const pairActive = Math.min(pairIdx, Math.max(pairOptions.length - 1, 0));
+
+    const onPairKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            if (!pairOpen) { setPairOpen(true); return; }
+            const n = pairOptions.length;
+            if (n) setPairIdx((pairActive + (e.key === "ArrowDown" ? 1 : n - 1)) % n);
+        } else if (e.key === "Enter") {
+            e.preventDefault();
+            if (pairOpen && pairTyped && pairOptions[pairActive]) choosePair(pairOptions[pairActive]);
+            else { commitPair(pairDraft); closePairList(); }
+        } else if (e.key === "Escape") {
+            setPairDraft(form.pair);
+            closePairList();
+        }
+    };
 
     // Entry price from OKX's live ticker.
     const [priceBusy, setPriceBusy] = useState(false);
@@ -129,21 +178,51 @@ function PositionCalculator({ model }: Props) {
             <p className="pcm-sub">Rugi di SL pas di batas yang lu tentuin. Cuma hitungan — order tetap dipasang manual di OKX.</p>
 
             <div className="pcm-inputs">
-                <label className="pc-field">
-                    <span>Pair (perpetual)</span>
-                    <input list="pcm-pairs" value={pairDraft} autoComplete="off" autoCapitalize="characters" spellCheck={false}
-                           placeholder={DEFAULT_PAIR}
-                           onChange={(e) => {
-                               const v = e.target.value.toUpperCase();
-                               setPairDraft(v);
-                               if (suggestions.includes(v)) commitPair(v);
-                           }}
-                           onBlur={() => commitPair(pairDraft)}
-                           onKeyDown={(e) => { if (e.key === "Enter") commitPair(pairDraft); }} />
-                    <datalist id="pcm-pairs">
-                        {suggestions.map((p) => <option key={p} value={p} />)}
-                    </datalist>
-                </label>
+                <div className="pc-field">
+                    <span id={`${pairListId}-label`}>Pair (perpetual)</span>
+                    <div className="pc-combo">
+                        <input role="combobox" aria-labelledby={`${pairListId}-label`} aria-expanded={pairOpen}
+                               aria-controls={pairListId} aria-autocomplete="list"
+                               aria-activedescendant={pairOpen && pairOptions.length ? `${pairListId}-${pairActive}` : undefined}
+                               value={pairDraft} autoComplete="off" autoCapitalize="characters" spellCheck={false}
+                               placeholder={DEFAULT_PAIR}
+                               onFocus={(e) => { setPairOpen(true); e.currentTarget.select(); }}
+                               onClick={() => setPairOpen(true)}
+                               onChange={(e) => {
+                                   setPairDraft(e.target.value.toUpperCase());
+                                   setPairTyped(true);
+                                   setPairIdx(0);
+                                   setPairOpen(true);
+                               }}
+                               onBlur={() => { commitPair(pairDraft); closePairList(); }}
+                               onKeyDown={onPairKeyDown} />
+                        <button type="button" className="pc-combo-btn" tabIndex={-1} aria-label="Pilih pair"
+                                aria-expanded={pairOpen}
+                                onMouseDown={(e) => {
+                                    // keep the input's focus (so blur does not fire first) and toggle the list
+                                    e.preventDefault();
+                                    if (pairOpen) closePairList();
+                                    else { setPairOpen(true); e.currentTarget.parentElement?.querySelector("input")?.focus(); }
+                                }}>▾</button>
+                        {pairOpen && (
+                            <ul id={pairListId} role="listbox" className="pc-combo-list" aria-label="Saran pair">
+                                {pairOptions.map((p, i) => (
+                                    <li key={p} id={`${pairListId}-${i}`} role="option" aria-selected={p === form.pair}
+                                        className={`${i === pairActive ? "active" : ""} ${p === form.pair ? "current" : ""}`}
+                                        onMouseDown={(e) => { e.preventDefault(); choosePair(p); }}
+                                        onMouseEnter={() => setPairIdx(i)}>
+                                        {p}{p === form.pair && <span className="pc-combo-on">dipakai</span>}
+                                    </li>
+                                ))}
+                                {pairOptions.length === 0 && (
+                                    <li className="pc-combo-empty" aria-disabled="true">
+                                        Enter buat pakai &quot;{pairDraft.trim()}&quot;
+                                    </li>
+                                )}
+                            </ul>
+                        )}
+                    </div>
+                </div>
 
                 <label className="pc-field">
                     <span className="pc-label-row">

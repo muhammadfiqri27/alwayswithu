@@ -8,6 +8,7 @@ import type {
     CurrencyDto,
     FeesDto,
     TiersDto,
+    PairsDto,
     KursDto,
     MacroCalendarResponseDto,
     OrderDto,
@@ -68,6 +69,8 @@ export const api = {
     /** Fee rates of the wallet's account for a perpetual (read-only, cached by the Worker). */
     getFees: (instId: string, walletIndex?: number) =>
         request<FeesDto>(`/api/fees?${w(walletIndex)}&instId=${encodeURIComponent(instId)}`),
+    /** All USDT perpetuals OKX lists, busiest first (public, cached by the Worker). */
+    getPairs: () => request<PairsDto>("/api/pairs"),
     /** Maintenance-margin tiers for a perpetual (public). */
     getTiers: (instId: string) => request<TiersDto>(`/api/tiers?instId=${encodeURIComponent(instId)}`),
 

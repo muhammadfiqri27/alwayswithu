@@ -72,6 +72,12 @@ export interface FeesDto {
     error?: string;
 }
 
+/** GET /api/pairs: every USDT-margined perpetual OKX lists ("BTC-USDT"), busiest first (public). */
+export interface PairsDto {
+    pairs: string[];
+    source: "okx";
+}
+
 /** GET /api/tiers: OKX maintenance-margin tiers for a pair (public). */
 export interface TiersDto {
     instId: string;
