@@ -47,7 +47,12 @@ function PositionCalculator({ model }: Props) {
     const commitPair = (raw: string) => {
         const next = toPair(raw);
         if (next) {
-            set("pair", next);
+            // A new coin: entry, SL and TP prices of the old one are meaningless, so they are cleared. Modal,
+            // risk, leverage, side and R:R are the trader's setup, not tied to a coin, and stay.
+            if (next !== form.pair) {
+                update({ pair: next, entry: "", slPrice: "", tpPrice: "" });
+                setPriceError(null);
+            }
             setPairDraft(next);
         } else {
             setPairDraft(form.pair);

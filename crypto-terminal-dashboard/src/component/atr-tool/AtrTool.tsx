@@ -27,6 +27,23 @@ function loadSaved(): { bar: Bar; period: number } {
     }
 }
 
+/** One more try after a short pause: a phone that just woke up or a brief network drop usually clears. */
+async function retryOnce<T>(fn: () => Promise<T>, pauseMs = 1200): Promise<T> {
+    try {
+        return await fn();
+    } catch {
+        await new Promise((r) => setTimeout(r, pauseMs));
+        return fn();
+    }
+}
+
+/** Short reason for the card, e.g. "OKX 50011: Too Many Requests (server SIN)" or "koneksi gagal". */
+function reasonOf(err: unknown): string {
+    const msg = err instanceof Error ? err.message : String(err ?? "");
+    if (err instanceof TypeError || /failed to fetch|load failed|network/i.test(msg)) return "koneksi ke server gagal";
+    return msg.replace(/^API \d+:\s*/, "").slice(0, 120) || "gagal";
+}
+
 const atrText = (v: number) => String(Number(v.toPrecision(5)));
 const pct = (v: number) => `${(v * 100).toFixed(2)}%`;
 
@@ -66,7 +83,10 @@ export default function AtrTool({ instId }: { instId: string }) {
     // meaningless for another. While loading, the old numbers are dimmed (aria-busy on the card).
     useEffect(() => {
         let alive = true;
-        void Promise.allSettled([api.getTicker(instId), api.getCandles(instId, bar, CANDLES)]).then(([t, c]) => {
+        void Promise.allSettled([
+            retryOnce(() => api.getTicker(instId)),
+            retryOnce(() => api.getCandles(instId, bar, CANDLES)),
+        ]).then(([t, c]) => {
             if (!alive) return;
             const failed: string[] = [];
             if (t.status === "fulfilled" && Number(t.value.last) > 0) {
@@ -75,7 +95,7 @@ export default function AtrTool({ instId }: { instId: string }) {
             } else {
                 setPriceStr("");
                 setPriceSrc("none");
-                failed.push("harga");
+                failed.push(t.status === "rejected" ? `harga (${reasonOf(t.reason)})` : "harga (OKX tidak kirim harga)");
             }
             const atrValue = c.status === "fulfilled"
                 ? wilderAtr(c.value.map((k) => ({ high: Number(k.high), low: Number(k.low), close: Number(k.close) })), period)
@@ -86,7 +106,7 @@ export default function AtrTool({ instId }: { instId: string }) {
             } else {
                 setAtrStr("");
                 setAtrSrc("none");
-                failed.push(c.status === "fulfilled" ? "ATR (candle kurang)" : "ATR");
+                failed.push(c.status === "fulfilled" ? "ATR (candle kurang)" : `ATR (${reasonOf(c.reason)})`);
             }
             setDone({ key, problems: failed });
         });
