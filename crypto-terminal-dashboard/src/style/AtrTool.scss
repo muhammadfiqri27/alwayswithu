@@ -1,0 +1,65 @@
+// ATR helper (Calculator tab). Theme tokens come from index.css, .card chrome from MyPortfolio.scss,
+// field/chip styles from PositionCalculator.scss.
+
+.atr-tool {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    .atr-sub { font-size: 10px; color: var(--text3); line-height: 1.5; margin: 0; }
+    .neg { color: var(--red); }
+    .atr-src { font-size: 9px; font-weight: 400; color: var(--text3); }
+}
+
+.atr-tool[aria-busy="true"] {
+    .atr-main, .atr-table, .atr-inputs { opacity: 0.45; }
+}
+
+.atr-opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+}
+
+.atr-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.atr-main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin: 0;
+
+    > div {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 8px;
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+    }
+    dt { font-size: 9px; color: var(--text2); }
+    dd { margin: 0; font-size: 15px; font-weight: 700; color: var(--text1); font-variant-numeric: tabular-nums; }
+}
+
+.atr-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+
+    th, td { padding: 5px 4px; text-align: right; border-bottom: 1px solid var(--border); }
+    thead th { font-size: 9px; font-weight: 600; color: var(--text3); }
+    tbody th { text-align: left; font-weight: 700; color: var(--text1); }
+    td small { display: block; font-size: 9px; color: var(--text3); }
+}
+
+.atr-note { font-size: 9px; color: var(--text3); line-height: 1.5; margin: 0; }
+
+@media (max-width: 400px) {
+    .atr-inputs { grid-template-columns: 1fr; }
+}

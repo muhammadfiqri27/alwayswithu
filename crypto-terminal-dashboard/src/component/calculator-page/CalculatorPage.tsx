@@ -3,6 +3,7 @@ import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../store";
 import Navbar from "../navbar/NavBar";
 import PositionCalculator from "../position-calculator/PositionCalculator";
+import AtrTool from "../atr-tool/AtrTool";
 import { useCalculator } from "../position-calculator/useCalculator";
 import { startOKXPrivateStream, stopOKXPrivateStream } from "../../services/OkxWsServices";
 import { fetchActiveOrders, fetchActivePosition, fetchClosePosition } from "../../store/slices/WebSocketSlice";
@@ -10,8 +11,8 @@ import "../../style/MyPortfolio.scss";
 import "../../style/CalculatorPage.scss";
 
 /**
- * Calculator tab (#/calc): just the position calculator. Open positions, orders, account risk and the
- * Trading Journal live on the Terminal tab. Everything is read from OKX through the Worker; the page
+ * Calculator tab (#/calc): the position calculator and, beside it, a small ATR helper that follows the
+ * calculator's pair. Open positions, orders, account risk and the Trading Journal live on the Terminal tab. Everything is read from OKX through the Worker; the page
  * never places or changes an order.
  */
 function CalculatorPage() {
@@ -35,6 +36,10 @@ function CalculatorPage() {
             <div className="calc-page">
                 <aside className="cp-col cp-left" aria-label="Kalkulator">
                     <PositionCalculator model={calc} />
+                </aside>
+
+                <aside className="cp-col cp-right" aria-label="ATR">
+                    <AtrTool instId={calc.instId} />
                 </aside>
 
             </div>
