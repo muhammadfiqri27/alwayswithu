@@ -18,7 +18,11 @@ export default function JournalNoteModal({ trade, onClose }: Props) {
 
     const [sl, setSl] = useState(existing?.sl !== undefined ? String(existing.sl) : "");
     const [tp, setTp] = useState(existing?.tp !== undefined ? String(existing.tp) : "");
-    const [size, setSize] = useState(existing?.size !== undefined ? String(existing.size) : "");
+    // Auto-fill size dari margin × lev kalau belum ada catatan sebelumnya
+    const autoSize = Math.round(trade.margin * trade.lev);
+    const [size, setSize] = useState(
+        existing?.size !== undefined ? String(existing.size) : String(autoSize)
+    );
     const [text, setText] = useState(existing?.notes ?? "");
 
     const backdropRef = useRef<HTMLDivElement>(null);
