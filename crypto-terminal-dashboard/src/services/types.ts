@@ -106,6 +106,24 @@ export interface ScreenerDto {
     snaps?: { ts: number; px: Record<string, number> }[];
 }
 
+// ---- Trading Journal (Worker KV) -----------------------------------------------
+
+/** One annotated trade entry. `id` is the OKX posId (ClosedTrade.key). */
+export interface JournalNote {
+    id: string;
+    sl?: number;        // planned Stop-Loss price
+    tp?: number;        // planned Take-Profit price
+    size?: number;      // position size USDT
+    notes: string;      // free text
+    updatedAt: number;  // epoch ms
+}
+
+export type JournalData = Record<string, JournalNote>;
+/** GET/PUT/DELETE /api/journal */
+export interface JournalDto { notes: JournalData; }
+
+// ---- Market data ----------------------------------------------------------------
+
 /** GET /api/market/tickers: liquid USDT perpetuals (fallback source for the live pump check). */
 export interface MarketTickersDto {
     markets: { sym: string; last: number; chg24: number; volUsd: number }[];

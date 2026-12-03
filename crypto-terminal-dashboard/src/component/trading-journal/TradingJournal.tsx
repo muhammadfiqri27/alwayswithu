@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../store";
 import { fetchClosePosition } from "../../store/slices/WebSocketSlice";
@@ -8,10 +8,63 @@ import PairFilterChip from "../pair-search/PairFilterChip";
 import { matchesPair } from "../../utils/pair";
 import { fmtDur, fmtPx, fmtStamp, fmtUsdAbs, mapClosedTrade, toShareCardData, type ClosedTrade } from "../../utils/closedTrades";
 import { useCurrency } from "../../currency/useCurrency";
+import { loadJournal, useJournal } from "../../journal/journalStore";
+import JournalNoteModal from "./JournalNoteModal";
 import "../../style/TradingJournal.scss";
 
 /** Same key as ShareCard, so "hide amounts" is one setting for the cards and the share image. */
 const HIDE_AMOUNTS_KEY = "fp_share_hide_amounts";
+
+// ---- Export helpers -------------------------------------------------------
+
+/** Build a row for each trade (with journal note if any) and trigger a file download. */
+function exportTrades(trades: ClosedTrade[], notes: Record<string, import("../../services/types").JournalNote>, format: "xlsx" | "csv") {
+    const rows = trades.map((t) => {
+        const n = notes[t.key];
+        return {
+            Date: new Date(t.closeTimeMs).toISOString().replace("T", " ").slice(0, 19),
+            Pair: `${t.coin}USDT`,
+            Direction: t.isLong ? "Long" : "Short",
+            Leverage: t.lev,
+            "Margin Type": t.marginType,
+            "Entry Price": t.entryPrice,
+            "Exit Price": t.exitPrice,
+            "Duration (min)": t.durationMin,
+            "PnL (USD)": t.pnl,
+            "PnL (%)": parseFloat(t.pnlPct.toFixed(4)),
+            "Fee (USD)": t.fee,
+            "Margin (USD)": t.margin,
+            "SL (planned)": n?.sl ?? "",
+            "TP (planned)": n?.tp ?? "",
+            "Size (USDT)": n?.size ?? "",
+            Notes: n?.notes ?? "",
+        };
+    });
+
+    if (format === "csv") {
+        const headers = Object.keys(rows[0] ?? {});
+        const esc = (v: unknown) => {
+            const s = String(v ?? "");
+            return s.includes(",") || s.includes('"') || s.includes("\n") ? `"${s.replace(/"/g, '""')}"` : s;
+        };
+        const csv = [headers.map(esc).join(","), ...rows.map((r) => Object.values(r).map(esc).join(","))].join("\n");
+        const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `trading_journal_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+    } else {
+        // xlsx: dynamic import to keep bundle size in check
+        import("xlsx").then(({ utils, writeFile }) => {
+            const ws = utils.json_to_sheet(rows);
+            const wb = utils.book_new();
+            utils.book_append_sheet(wb, ws, "Journal");
+            writeFile(wb, `trading_journal_${new Date().toISOString().slice(0, 10)}.xlsx`);
+        }).catch(() => { /* fallback: should not happen, xlsx is bundled */ });
+    }
+}
 
 /** Cards rendered per step; the rest is behind the "tampilkan lagi" tile (keeps phones light). */
 const PAGE_SIZE = 24;
@@ -70,8 +123,13 @@ export default function TradingJournal() {
     const [hide, setHide] = useState(readHide);
     const [limit, setLimit] = useState(PAGE_SIZE);
     const [share, setShare] = useState<ShareCardData | null>(null);
+    const [editTrade, setEditTrade] = useState<ClosedTrade | null>(null);
     const trackRef = useRef<HTMLDivElement>(null);
 
+    // Load journal notes once on mount
+    useEffect(() => { void loadJournal(); }, []);
+
+    const { notes } = useJournal();
     const rows = Array.isArray(history) ? history : [];
 
     const trades = useMemo(() => {
@@ -144,6 +202,14 @@ export default function TradingJournal() {
                             title="Sembunyikan nominal uang (juga di gambar share)">
                         {hide ? "$ disembunyikan" : "Sembunyikan $"}
                     </button>
+                    {trades.length > 0 && (
+                        <span className="tj-export-btns">
+                            <button type="button" className="tj-btn" onClick={() => exportTrades(trades, notes, "xlsx")}
+                                    title="Export ke Excel (.xlsx)">↓ Excel</button>
+                            <button type="button" className="tj-btn" onClick={() => exportTrades(trades, notes, "csv")}
+                                    title="Export ke CSV">↓ CSV</button>
+                        </span>
+                    )}
                     <span className="tj-arrows">
                         <button type="button" className="tj-btn icon" onClick={() => scrollBy(-1)} aria-label="Geser ke kiri">‹</button>
                         <button type="button" className="tj-btn icon" onClick={() => scrollBy(1)} aria-label="Geser ke kanan">›</button>
@@ -203,7 +269,9 @@ export default function TradingJournal() {
                 <div className="tj-track" ref={trackRef} role="list">
                     {visible.map((t) => (
                         <JournalCard key={t.key} t={t} hide={hide} walletLabel={walletLabel}
-                                     onOpen={() => setShare(toShareCardData(t))} />
+                                     hasNote={!!notes[t.key]}
+                                     onOpen={() => setShare(toShareCardData(t))}
+                                     onEdit={() => setEditTrade(t)} />
                     ))}
                     {remaining > 0 && (
                         <div role="listitem" className="tj-more">
@@ -217,15 +285,18 @@ export default function TradingJournal() {
             )}
 
             {share && <ShareCard data={share} onClose={() => { setShare(null); setHide(readHide()); }} />}
+            {editTrade && <JournalNoteModal trade={editTrade} onClose={() => setEditTrade(null)} />}
         </section>
     );
 }
 
-function JournalCard({ t, hide, walletLabel, onOpen }: {
+function JournalCard({ t, hide, walletLabel, hasNote, onOpen, onEdit }: {
     t: ClosedTrade;
     hide: boolean;
     walletLabel?: string;
+    hasNote: boolean;
     onOpen: () => void;
+    onEdit: () => void;
 }) {
     useCurrency();
     const result = t.pnl > 0 ? "win" : t.pnl < 0 ? "loss" : "flat";
@@ -237,6 +308,13 @@ function JournalCard({ t, hide, walletLabel, onOpen }: {
             {/* Stretched button: the whole card is tappable while the card body stays valid markup. */}
             <button type="button" className="tj-hit" onClick={onOpen}
                     aria-label={`${t.coin}USDT ${t.isLong ? "long" : "short"} ${t.lev}x, ${hide ? pct : `${usd}, ${pct}`}. Buka kartu share`} />
+            {/* Pencil button — above hit area z-index */}
+            <button type="button" className={`tj-edit-btn${hasNote ? " has-note" : ""}`}
+                    onClick={(e) => { e.stopPropagation(); onEdit(); }}
+                    aria-label={hasNote ? "Edit catatan jurnal" : "Tambah catatan jurnal"}
+                    title={hasNote ? "Edit catatan" : "Tambah catatan"}>
+                {hasNote ? "✏️" : "✏"}
+            </button>
             <span className="tj-ghost" aria-hidden="true"><CoinGhostMark symbol={t.coin} /></span>
 
             <span className="tj-card-top">

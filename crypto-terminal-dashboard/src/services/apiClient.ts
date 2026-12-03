@@ -18,6 +18,8 @@ import type {
     PortfolioSummaryDto,
     PositionDto,
     TickerDto,
+    JournalDto,
+    JournalNote,
 } from "./types";
 
 /**
@@ -101,4 +103,22 @@ export const api = {
 
     // macro (public, not wallet-scoped — HIGH-impact events only)
     getMacroCalendar: () => request<MacroCalendarResponseDto>(`/api/macro/calendar`),
+
+    // ---- journal (Worker KV) — read-write, auth required ----
+    /** Fetch all journal notes (keyed by trade posId). */
+    getJournal: () => request<JournalDto>("/api/journal"),
+    /** Upsert one journal note. Returns the full updated notes map. */
+    setJournalNote: (note: Partial<JournalNote> & { id: string }) =>
+        request<JournalDto>("/api/journal", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(note),
+        }),
+    /** Delete one journal note by trade id. Returns the full updated notes map. */
+    deleteJournalNote: (id: string) =>
+        request<JournalDto>("/api/journal", {
+            method: "DELETE",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id }),
+        }),
 };
