@@ -10,6 +10,7 @@ import type {
     TiersDto,
     PairsDto,
     ScreenerDto,
+    MarketTickersDto,
     ScreenerSettings,
     KursDto,
     MacroCalendarResponseDto,
@@ -81,7 +82,9 @@ export const api = {
     getCurrency: () => request<CurrencyDto>("/api/currency"),
     // short screener (pump in 15m / RSI overbought). Settings live in the Worker's KV with the bot's /screener;
     // changing them is not an OKX write.
-    getScreener: () => request<ScreenerDto>("/api/screener"),
+    getScreener: (withSnaps = false) => request<ScreenerDto>(`/api/screener${withSnaps ? "?snaps=1" : ""}`),
+    /** All liquid USDT perpetuals in one call (cached 5 s on the Worker); used when OKX cannot be read directly. */
+    getMarketTickers: () => request<MarketTickersDto>("/api/market/tickers"),
     setScreener: (patch: Partial<ScreenerSettings>) =>
         request<ScreenerDto>("/api/screener", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch) }),
     setCurrency: (currency: "idr" | "usd") =>

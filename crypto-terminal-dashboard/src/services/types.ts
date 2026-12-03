@@ -83,6 +83,8 @@ export interface ScreenerSignal {
     chg24: number;
     rsi15: number | null;
     rsi1h: number | null;
+    /** Found by the dashboard's own 10-second check (not by the Worker cron); only lives in this browser. */
+    live?: boolean;
 }
 
 export interface ScreenerSettings {
@@ -100,6 +102,14 @@ export interface ScreenerDto {
     at: number | null;
     feed: ScreenerSignal[];
     limits: { rsiMin: number; rsiMax: number; pumpMin: number; pumpMax: number };
+    /** Only with ?snaps=1: the cron's price snapshots of the last 16 minutes (seed for the live check). */
+    snaps?: { ts: number; px: Record<string, number> }[];
+}
+
+/** GET /api/market/tickers: liquid USDT perpetuals (fallback source for the live pump check). */
+export interface MarketTickersDto {
+    markets: { sym: string; last: number; chg24: number; volUsd: number }[];
+    at: number;
 }
 
 /** GET /api/pairs: every USDT-margined perpetual OKX lists ("BTC-USDT"), busiest first (public). */

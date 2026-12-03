@@ -221,3 +221,20 @@
     .scr-toasts { right: 10px; left: 10px; bottom: 10px; max-width: none; }
     .scr-num input { font-size: 16px; width: 60px; } // no iOS zoom on focus
 }
+
+.scr-live {
+    font-size: 9px;
+    color: var(--green);
+
+    &.err { color: var(--gold); }
+}
+
+.scr-live-tag {
+    font-size: 8px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: var(--purple-dim);
+    color: var(--purple);
+    white-space: nowrap;
+}
