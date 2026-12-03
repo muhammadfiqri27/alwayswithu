@@ -9,6 +9,8 @@ import type {
     FeesDto,
     TiersDto,
     PairsDto,
+    ScreenerDto,
+    ScreenerSettings,
     KursDto,
     MacroCalendarResponseDto,
     OrderDto,
@@ -77,6 +79,11 @@ export const api = {
     // display currency (IDR/USD), shared with the Telegram bot. Setting it is a display preference stored in the
     // Worker's KV; it is not an OKX write.
     getCurrency: () => request<CurrencyDto>("/api/currency"),
+    // short screener (pump in 15m / RSI overbought). Settings live in the Worker's KV with the bot's /screener;
+    // changing them is not an OKX write.
+    getScreener: () => request<ScreenerDto>("/api/screener"),
+    setScreener: (patch: Partial<ScreenerSettings>) =>
+        request<ScreenerDto>("/api/screener", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch) }),
     setCurrency: (currency: "idr" | "usd") =>
         request<CurrencyDto>("/api/currency", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ currency }) }),
 

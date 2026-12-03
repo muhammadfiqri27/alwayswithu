@@ -72,6 +72,36 @@ export interface FeesDto {
     error?: string;
 }
 
+/** One screener alert (same object the Telegram message was built from). Fractions, not percent. */
+export interface ScreenerSignal {
+    ts: number;
+    sym: string;
+    kind: "pump" | "rsi";
+    price: number;
+    rise15: number | null;
+    chg1h: number | null;
+    chg24: number;
+    rsi15: number | null;
+    rsi1h: number | null;
+}
+
+export interface ScreenerSettings {
+    on: boolean;
+    /** RSI(14) 15m or 1H at/above this counts as overbought. */
+    rsi: number;
+    /** Percent rise within 15 minutes that counts as a pump. */
+    pump: number;
+}
+
+/** GET/PUT /api/screener: settings shared with the bot's /screener, plus the latest alerts (newest first). */
+export interface ScreenerDto {
+    settings: ScreenerSettings;
+    synced: boolean;
+    at: number | null;
+    feed: ScreenerSignal[];
+    limits: { rsiMin: number; rsiMax: number; pumpMin: number; pumpMax: number };
+}
+
 /** GET /api/pairs: every USDT-margined perpetual OKX lists ("BTC-USDT"), busiest first (public). */
 export interface PairsDto {
     pairs: string[];

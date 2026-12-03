@@ -6,6 +6,7 @@ import MyPortfolio from './component/my-portfolio/MyPortfolio';
 import CalculatorPage from './component/calculator-page/CalculatorPage';
 import AuthGate from './component/auth/AuthGate';
 import CurrencyProvider from './currency/CurrencyProvider';
+import ScreenerAlerts from './component/screener/ScreenerAlerts';
 
 function Routes() {
     const route = useHashRoute();
@@ -23,6 +24,7 @@ function App() {
                 <CurrencyProvider>
                     <Provider store={store}>
                         <Routes />
+                        <ScreenerAlerts />
                     </Provider>
                 </CurrencyProvider>
             </AuthGate>

@@ -44,6 +44,17 @@ async function put(request, response) {
   await cache.put(request, response);
 }
 
+// Screener alert notifications (shown by the page through the service worker): a tap opens/focuses the dashboard.
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      const open = list.find((c) => c.url.startsWith(SCOPE));
+      return open ? open.focus() : self.clients.openWindow(SCOPE);
+    }),
+  );
+});
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (!shouldHandle(request)) return;

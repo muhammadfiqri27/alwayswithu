@@ -12,6 +12,7 @@ import ActiveOrders from "../active-orders/ActiveOrders";
 import TriggeredFeed from "../triggered-feed/TriggeredFeed";
 import AccountRiskSummary from "../account-risk/AccountRiskSummary";
 import MacroCalendar from "../macro-calendar/MacroCalendar";
+import ScreenerCard from "../screener/ScreenerCard";
 import { fetchActiveOrders, fetchActivePosition } from "../../store/slices/WebSocketSlice";
 
 // On phones/tablets (≤ 900px) the three columns collapse into one and the
@@ -69,6 +70,7 @@ function MyPortfolio() {
                 </div>
 
                 <div className="col col-right">
+                    <ScreenerCard />
                     <AccountRiskSummary />
                     <OpenPosition />
                     <ActiveOrders />
